@@ -106,9 +106,39 @@ The **gear button** on the bar opens a small settings window (also in the right-
 > [!TIP]
 > No installer and no admin rights are needed. Put `MoUsb-PortInfo.exe` anywhere you like and double-click it. It starts as a small bar; drag it where you want it. The three buttons switch the size and the gear opens **Settings** (always on top, start with Windows, blink, theme). Right-click gives the same options plus **Exit**.
 
-> [!WARNING]
-> The exe is **not code-signed**, so Windows SmartScreen may show "Windows protected your PC" the first time. Choose **More info → Run anyway**. If you would rather not run a downloaded exe, [build it yourself](#developers) in one command; Windows already has everything needed.
+> [!NOTE]
+> **Windows may say "Windows protected your PC" the first time.** That is SmartScreen's standard message for any small, new program that has no paid code-signing certificate and has not been downloaded by many people yet. It does not mean a virus was found. Choose **More info → Run anyway**. Below you can see what the app does and check it yourself.
 
+<a id="safe"></a>
+
+<details>
+<summary><b>🛡️ Is it safe? What this app does, and how to check</b></summary>
+
+<br>
+
+**What it does**
+
+- Reads USB information from Windows (which devices sit on which ports, link speeds, COM numbers), the same data Device Manager shows. It never writes to a USB device.
+- Saves your layout in `%APPDATA%\MoUsb-PortInfo\layout.json`. Nothing else is written to disk.
+- Writes to the registry **only** if you switch on *Start with Windows*: one value in your own `HKCU\...\Run` key, removed again when you switch it off.
+- Needs **no admin rights**, installs nothing and adds no service or driver.
+
+**What it does not do**
+
+- No network access: the program contains no networking code, collects no data and sends nothing anywhere. The links in *About* open in your normal browser.
+- No updater, no telemetry, no ads.
+
+**How to check it yourself**
+
+- **Read the source.** It is plain C# in `src\`, nine small files. The `Native.cs` file holds all Windows calls.
+- **Build it yourself.** `build.ps1` compiles it with the compiler that ships with Windows, with no downloads. See [For developers](#developers).
+- **Compare the checksum.** Releases from v0.3.0 on list the SHA-256 of the exe. In PowerShell: `Get-FileHash .\MoUsb-PortInfo.exe`. The result must match the one on the release page.
+- **Scan it.** Upload the exe to [virustotal.com](https://www.virustotal.com). Tiny unsigned programs sometimes get one or two false alarms from lesser-known scanners; check what the major ones say.
+- **Watch it.** Task Manager → Details shows it using almost no CPU, and Resource Monitor → Network shows no connections.
+
+**Why not just sign it?** A code-signing certificate costs money every year and does not remove the first-weeks warning by itself. Signing is on the to-do list; see [Known limits](#limits).
+
+</details>
 <a id="arrange"></a>
 
 ### Arrange the sockets (optional)
@@ -175,13 +205,15 @@ The colour of a square, a speed text or a bar is the speed the device runs at **
 
 </details>
 
+<a id="limits"></a>
+
 <details>
 <summary><b>⚠️ Known limits</b></summary>
 
 <br>
 
 - 10/20 Gbps detection and the "seen" refinement are covered by the self-tests with synthetic data, but not yet with a real 10/20 Gbps device (none was available).
-- The exe is not code-signed (SmartScreen warning on first start).
+- The exe is not code-signed (SmartScreen warning on first start). Signing through a free open-source program or winget is planned.
 - Sockets on an external hub are tied to where the hub is plugged in. Move the hub and they show up as new sockets.
 - The maximum for mainboard USB 3 sockets is an estimate (`~`) until a fast device has been seen there or you set it.
 - USB4/Thunderbolt tunnelled USB is shown as plain USB, with no USB4 link details.
