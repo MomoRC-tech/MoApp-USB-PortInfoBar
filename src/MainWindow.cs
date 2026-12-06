@@ -97,6 +97,8 @@ namespace UsbPortBar
         const double CardW = 146, CardH = 86, Sq = 30;
 
         readonly LayoutStore store = new LayoutStore();
+        internal LayoutStore Store { get { return store; } }
+        SettingsWindow settingsWin;
         readonly Border root = new Border();
         ScanResult scan;
         string status = "Scanning…";
@@ -167,7 +169,7 @@ namespace UsbPortBar
             Th.Apply(t == LayoutData.ThemeLight || (t != LayoutData.ThemeDark && Th.SystemUsesLight()));
         }
 
-        void SetTheme(string theme)
+        internal void SetTheme(string theme)
         {
             store.Data.Theme = theme;
             ApplyTheme();
@@ -263,7 +265,7 @@ namespace UsbPortBar
             });
         }
 
-        void ToggleHighlight()
+        internal void ToggleHighlight()
         {
             store.Data.HighlightChanges = !store.Data.HighlightChanges;
             if (!store.Data.HighlightChanges) { blinkUntil.Clear(); blinkEnd.Stop(); }
@@ -389,6 +391,7 @@ namespace UsbPortBar
         void Render()
         {
             root.Child = store.Data.Expanded ? BuildExpanded() : BuildStrip(store.Data.Mini);
+            if (settingsWin != null) settingsWin.Sync();
         }
 
         static TextBlock T(string text, double size, Brush brush, bool bold)
@@ -422,6 +425,9 @@ namespace UsbPortBar
                 }
             }
             if (view.Count == 0 || first) bar.Children.Add(T(status, mini ? 10.5 : 12, Th.Text2, false));
+            bar.Children.Add(new Border { Width = 1, Background = Th.Sep, Margin = mini ? new Thickness(6, 2, 6, 2) : new Thickness(10, 3, 10, 3) });
+            bar.Children.Add(ViewSwitch(mini));
+            bar.Children.Add(GearButton(mini));
 
             Border barBox = new Border
             {
@@ -523,11 +529,84 @@ namespace UsbPortBar
         }
 
         /// <summary>Sets the widget size: "mini" (squares only), "strip" (squares with names) or "full" (cluster view).</summary>
-        void SetSize(string size)
+        internal void SetSize(string size)
         {
             store.Data.Expanded = size == "full";
             store.Data.Mini = size == "mini";
             SaveLayout(); Render();
+        }
+
+        /// <summary>Three small buttons (mini, strip, cluster view); the active one is filled.</summary>
+        FrameworkElement ViewSwitch(bool compact)
+        {
+            int cur = store.Data.Expanded ? 2 : store.Data.Mini ? 0 : 1;
+            string[] sizes = { "mini", "strip", "full" };
+            string[] tips = { "Mini: squares only", "Strip: squares with device names", "Cluster view: one card per socket" };
+            StackPanel sp = new StackPanel { Orientation = Orientation.Horizontal };
+            for (int i = 0; i < 3; i++)
+            {
+                int idx = i; bool on = i == cur;
+                Border seg = new Border
+                {
+                    Width = compact ? 22 : 26, Height = compact ? 18 : 22, CornerRadius = new CornerRadius(4), Cursor = Cursors.Hand,
+                    Background = on ? Th.Accent : Th.Transparent, ToolTip = tips[i], Child = ViewGlyph(i, on ? Th.OnFill : Th.Text2)
+                };
+                if (!on)
+                {
+                    seg.MouseEnter += delegate { seg.Background = Th.Card; };
+                    seg.MouseLeave += delegate { seg.Background = Th.Transparent; };
+                }
+                seg.MouseLeftButtonDown += delegate(object s, MouseButtonEventArgs e) { e.Handled = true; };
+                seg.MouseLeftButtonUp += delegate(object s, MouseButtonEventArgs e) { e.Handled = true; if (idx != cur) SetSize(sizes[idx]); };
+                sp.Children.Add(seg);
+            }
+            return new Border { Background = Th.Hover, CornerRadius = new CornerRadius(6), Padding = new Thickness(1), Child = sp,
+                VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(compact ? 4 : 6, 0, 2, 0) };
+        }
+
+        /// <summary>12x12 picture of a size: mini = three small squares, strip = squares over a name line, full = 2x2 cards.</summary>
+        static FrameworkElement ViewGlyph(int kind, Brush b)
+        {
+            Canvas c = new Canvas { Width = 12, Height = 12, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            Action<double, double, double, double> box = delegate(double x, double y, double w, double h)
+            {
+                Rectangle r = new Rectangle { Width = w, Height = h, Fill = b, RadiusX = 0.8, RadiusY = 0.8 };
+                Canvas.SetLeft(r, x); Canvas.SetTop(r, y); c.Children.Add(r);
+            };
+            if (kind == 0) { box(0.5, 4.5, 3, 3); box(4.5, 4.5, 3, 3); box(8.5, 4.5, 3, 3); }
+            else if (kind == 1) { box(0.5, 1.5, 3, 3); box(4.5, 1.5, 3, 3); box(8.5, 1.5, 3, 3); box(0.5, 7, 11, 1.6); box(2.5, 9.6, 7, 1.4); }
+            else { box(0.5, 0.5, 5, 5); box(6.5, 0.5, 5, 5); box(0.5, 6.5, 5, 5); box(6.5, 6.5, 5, 5); }
+            return c;
+        }
+
+        /// <summary>Gear button that opens the settings window.</summary>
+        FrameworkElement GearButton(bool compact)
+        {
+            TextBlock t = new TextBlock { Text = "", FontSize = compact ? 12 : 13, Foreground = Th.Text2, VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Center, FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets") };
+            Border b = new Border { Child = t, Width = compact ? 22 : 28, Height = compact ? 18 : 24, CornerRadius = new CornerRadius(5), Background = Th.Transparent,
+                ToolTip = "Settings and About", Cursor = Cursors.Hand, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 0, 0) };
+            b.MouseEnter += delegate { b.Background = Th.Hover; t.Foreground = Th.Text; };
+            b.MouseLeave += delegate { b.Background = Th.Transparent; t.Foreground = Th.Text2; };
+            b.MouseLeftButtonDown += delegate(object s, MouseButtonEventArgs e) { e.Handled = true; };
+            b.MouseLeftButtonUp += delegate(object s, MouseButtonEventArgs e) { e.Handled = true; OpenSettings(); };
+            return b;
+        }
+
+        void OpenSettings()
+        {
+            if (settingsWin != null) { settingsWin.Activate(); return; }
+            SettingsWindow w = new SettingsWindow(this);
+            w.Closed += delegate { settingsWin = null; };
+            // below the widget (or above it when there is no room), inside the screen
+            Rect wa = WorkArea();
+            w.Left = Math.Max(wa.Left, Math.Min(Left, wa.Right - 440));
+            w.Top = Top + ActualHeight + 8;
+            w.Show();
+            settingsWin = w;
+            w.UpdateLayout();
+            if (w.Top + w.ActualHeight > wa.Bottom) w.Top = Math.Max(wa.Top, Top - w.ActualHeight - 8);
+            if (w.Top + w.ActualHeight > wa.Bottom) w.Top = Math.Max(wa.Top, wa.Bottom - w.ActualHeight);
         }
 
         MenuItem SizeMenu()
@@ -543,6 +622,7 @@ namespace UsbPortBar
         ContextMenu StripMenu()
         {
             ContextMenu cm = new ContextMenu();
+            cm.Items.Add(Item("Settings…", delegate { OpenSettings(); }));
             cm.Items.Add(SizeMenu());
             cm.Items.Add(Item("Refresh", delegate { Refresh(); }));
             MenuItem top = Item("Always on top", delegate { ToggleTopmost(); }); top.IsChecked = Topmost; cm.Items.Add(top);
@@ -572,7 +652,8 @@ namespace UsbPortBar
                 delegate { store.Data.ShowHidden = !store.Data.ShowHidden; SaveLayout(); Render(); }, true));
             buttons.Children.Add(ToolButton(Topmost ? "✓ On top" : "On top", Topmost ? "Always on top is on: click to let other windows cover the widget" : "Always on top is off: click to keep the widget above other windows", Topmost, delegate { ToggleTopmost(); }));
             buttons.Children.Add(ToolButton("", "Refresh (F5)", false, delegate { Refresh(); }, true));
-            buttons.Children.Add(ToolButton("", "Collapse to strip", false, delegate { store.Data.Expanded = false; SaveLayout(); Render(); }, true));
+            buttons.Children.Add(ViewSwitch(false));
+            buttons.Children.Add(GearButton(false));
             buttons.Children.Add(ToolButton("", "Close", false, delegate { Close(); }, true));
             head.Children.Add(buttons);
             StackPanel title = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center,
@@ -617,6 +698,7 @@ namespace UsbPortBar
 
             // Right-click the header or an empty spot (cards and cluster titles have their own menus): settings
             ContextMenu viewMenu = new ContextMenu();
+            viewMenu.Items.Add(Item("Settings…", delegate { OpenSettings(); }));
             viewMenu.Items.Add(SizeMenu());
             viewMenu.Items.Add(AutostartItem());
             viewMenu.Items.Add(HighlightItem());
@@ -943,7 +1025,7 @@ namespace UsbPortBar
             SaveLayout(); Render();
         }
 
-        void ToggleTopmost()
+        internal void ToggleTopmost()
         {
             Topmost = !Topmost; store.Data.AlwaysOnTop = Topmost; SaveLayout(); Render();
         }

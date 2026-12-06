@@ -76,6 +76,21 @@ namespace UsbPortBar
             Console.WriteLine(file + " " + bmp.PixelWidth + "x" + bmp.PixelHeight);
         }
 
+
+        /// <summary>Renders a window's content offscreen (the window itself has transparent corners and its own background).</summary>
+        static void SnapWindow(Window w, string file)
+        {
+            w.Left = -30000; w.Top = -30000; w.ShowActivated = false;
+            w.Show(); Pump();
+            FrameworkElement c = (FrameworkElement)w.Content;
+            double s = 1.5;
+            RenderTargetBitmap bmp = new RenderTargetBitmap((int)Math.Ceiling(c.ActualWidth * s), (int)Math.Ceiling(c.ActualHeight * s), 96 * s, 96 * s, PixelFormats.Pbgra32);
+            bmp.Render(c);
+            PngBitmapEncoder enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(bmp));
+            using (FileStream fs = File.Create(file)) enc.Save(fs);
+            w.Close();
+            Console.WriteLine(file + " " + bmp.PixelWidth + "x" + bmp.PixelHeight);
+        }
         [STAThread]
         static void Main(string[] args)
         {
@@ -118,6 +133,14 @@ namespace UsbPortBar
                 FrameworkElement e3 = (FrameworkElement)exp.Invoke(mw, null); e3.Margin = new Thickness(0, 14, 0, 0); e3.HorizontalAlignment = HorizontalAlignment.Left; bl.Children.Add(e3);
                 Snap(bl, desk, Path.Combine(outDir, "blink-" + t + ".png"), 450);
                 blink.Clear();
+                // settings window, one image per tab
+                foreach (string tabName in new[] { "General", "Appearance", "About" })
+                {
+                    SettingsWindow sw = new SettingsWindow(mw);
+                    typeof(SettingsWindow).GetField("tab", NP).SetValue(sw, tabName);
+                    typeof(SettingsWindow).GetMethod("Rebuild").Invoke(sw, null);
+                    SnapWindow(sw, Path.Combine(outDir, "settings-" + tabName.ToLowerInvariant() + "-" + t + ".png"));
+                }
                 flash.SetValue(mw, null); armed.SetValue(mw, true);
                 Snap((FrameworkElement)exp.Invoke(mw, null), desk, Path.Combine(outDir, "learn-" + t + ".png"));
                 armed.SetValue(mw, false);
