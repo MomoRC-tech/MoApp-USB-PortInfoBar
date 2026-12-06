@@ -20,6 +20,11 @@ It is a normal window by default, so other windows can cover it. To keep it abov
 click **On top** in the cluster view header or right-click the strip and choose **Always on top**.
 Click again to turn it off. The choice is saved.
 
+To start the widget when you sign in to Windows, right-click the strip (or the cluster view header) and choose
+**Start with Windows**. It adds `UsbPortBar` to your own Run list in the registry
+(`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, no admin needed) with the path of the exe you started.
+If you move the exe, the option shows as off: choose it again to update the path.
+
 ## Colours and marks
 
 | Colour | Speed |
@@ -98,6 +103,7 @@ powershell -ExecutionPolicy Bypass -File .\test.ps1
 - `src\Native.cs`: Win32, SetupAPI and USB IOCTL calls
 - `src\Usb.cs`: scans controllers, hubs and ports, merges USB 2/3 halves into sockets, works out the maximum speed
 - `src\Layout.cs`: saved clusters, labels and overrides
+- `src\Autostart.cs`: "Start with Windows" (per-user Run key)
 - `src\MainWindow.cs`: strip and cluster views, learn mode, menus
 - `src\Program.cs`, `src\app.manifest`: start-up, single instance, per-monitor DPI
 - `tools\Dump.cs`: console dump of the USB tree, for debugging
@@ -111,4 +117,4 @@ powershell -ExecutionPolicy Bypass -File .\test.ps1
 - Sockets on an external hub are tied to where the hub is plugged in. Move the hub and they show up as new sockets.
 - The maximum for mainboard USB 3 sockets is an estimate (`~`) until a fast device has been seen there or you set it.
 - USB4/Thunderbolt tunnelled USB is shown as plain USB, with no USB4 link details.
-- Dark theme only. No "start with Windows" option yet.
+- Dark theme only.

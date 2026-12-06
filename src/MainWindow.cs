@@ -375,6 +375,7 @@ namespace UsbPortBar
             cm.Items.Add(Item("Open", delegate { store.Data.Expanded = true; Render(); }));
             cm.Items.Add(Item("Refresh", delegate { Refresh(); }));
             MenuItem top = Item("Always on top", delegate { ToggleTopmost(); }); top.IsChecked = Topmost; cm.Items.Add(top);
+            cm.Items.Add(AutostartItem());
             cm.Items.Add(new Separator());
             cm.Items.Add(Item("Exit", delegate { Close(); }));
             return cm;
@@ -401,7 +402,12 @@ namespace UsbPortBar
             buttons.Children.Add(ToolButton("", "Collapse to strip", false, delegate { store.Data.Expanded = false; SaveLayout(); Render(); }, true));
             buttons.Children.Add(ToolButton("", "Close", false, delegate { Close(); }, true));
             head.Children.Add(buttons);
-            StackPanel title = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            // right-click the header for settings that have no button
+            ContextMenu hm = new ContextMenu();
+            hm.Items.Add(AutostartItem());
+            head.ContextMenu = hm;
+            StackPanel title = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center,
+                ToolTip = "Drag to move · right-click for options" };
             title.Children.Add(T("USB ports", 14, Th.Text, true));
             TextBlock st = T("  ·  " + status, 12, Th.Text2, false); st.VerticalAlignment = VerticalAlignment.Bottom;
             title.Children.Add(st);
@@ -764,6 +770,22 @@ namespace UsbPortBar
         void ToggleTopmost()
         {
             Topmost = !Topmost; store.Data.AlwaysOnTop = Topmost; SaveLayout(); Render();
+        }
+
+        /// <summary>Checkable "Start with Windows" item; the state is read from the registry each time the menu is built.</summary>
+        MenuItem AutostartItem()
+        {
+            MenuItem m = Item("Start with Windows", delegate { ToggleAutostart(); });
+            m.IsChecked = Autostart.IsEnabled;
+            return m;
+        }
+
+        void ToggleAutostart()
+        {
+            // An entry for another copy of the exe shows as off, so turning it on rewrites the path
+            string err = Autostart.SetEnabled(!Autostart.IsEnabled);
+            if (err != null) flash = "Couldn't change start with Windows: " + err;
+            Render();
         }
 
         // ------------------------------------------------------------------ screen placement
