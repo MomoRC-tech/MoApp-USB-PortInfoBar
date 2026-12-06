@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -689,10 +689,23 @@ namespace UsbPortBar
 
             // clusters
             Rect wa = WorkArea();
-            WrapPanel wrap = new WrapPanel { Margin = new Thickness(10, 0, 10, 0), MaxWidth = Math.Max(400, wa.Width * 0.92 - 20) };
+            double hardMax = Math.Max(400, wa.Width * 0.92 - 20);
+            WrapPanel wrap = new WrapPanel { Margin = new Thickness(10, 0, 10, 0), MaxWidth = hardMax };
             List<ViewCluster> view = BuildView();
             if (view.Count == 0) wrap.Children.Add(T(status, 12, Th.Text2, false));
-            foreach (ViewCluster v in view) wrap.Children.Add(ClusterBox(v));
+            List<FrameworkElement> boxes = new List<FrameworkElement>();
+            foreach (ViewCluster v in view) { FrameworkElement box = ClusterBox(v); boxes.Add(box); wrap.Children.Add(box); }
+            if (boxes.Count > 0)
+            {
+                // clusters flow into rows; pick the row width that gives a compact window instead of one very wide strip
+                double[] bw = new double[boxes.Count], bh = new double[boxes.Count];
+                for (int i = 0; i < boxes.Count; i++)
+                {
+                    boxes[i].Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                    bw[i] = boxes[i].DesiredSize.Width; bh[i] = boxes[i].DesiredSize.Height;
+                }
+                wrap.MaxWidth = Math.Min(hardMax, RowLayout.PickWidth(bw, bh, hardMax, 20, 110, 1.4) + 1);
+            }
             ScrollViewer sv = new ScrollViewer { Content = wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxHeight = Math.Max(200, wa.Height * 0.85 - 90) };
             dock.Children.Add(sv);
 

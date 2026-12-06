@@ -63,7 +63,7 @@ Use the three-button **view switch** on the bar (mini, strip, cluster view), cli
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/expanded-dark.png"><img src="docs/images/expanded-light.png" width="100%" alt="Cluster view: one card per socket with port name, connector type, speed now and maximum, a segment bar and the device name, grouped in clusters. Example data."></picture>
 </p>
-<p align="center"><sub><b>Cluster view</b>: one card per socket. All screenshots show example data, not a real PC.</sub></p>
+<p align="center"><sub><b>Cluster view</b>: one card per socket. The clusters wrap into rows, so the window stays compact on laptop screens too. All screenshots show example data, not a real PC.</sub></p>
 
 <a id="blink"></a>
 
@@ -257,7 +257,7 @@ The icon and logo are ready-made in `assets\` (`tools\make-logo.ps1` redraws the
 
 <br>
 
-`test.ps1` runs checks with synthetic data. They cover 10/20 Gbps link decoding, speed classes, the ⚠ rule, the "seen" and user maximums, how learn mode finds the changed socket, which sockets blink after a plug or unplug, and the Theme, size and blink settings of older layout files.
+`test.ps1` runs checks with synthetic data. They cover 10/20 Gbps link decoding, speed classes, the ⚠ rule, the "seen" and user maximums, how learn mode finds the changed socket, which sockets blink after a plug or unplug, how the clusters wrap into rows, and the Theme, size and blink settings of older layout files.
 
 </details>
 

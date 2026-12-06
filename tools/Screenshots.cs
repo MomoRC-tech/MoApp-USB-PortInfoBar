@@ -45,7 +45,7 @@ namespace UsbPortBar
             PhysPort v1 = P("V1", 1, 1, "Logitech BRIO Webcam", 2, 0, 0, 3, true);
             PhysPort v2 = P("V2", 2, 0, null, 0, 0, 0, 3, true);
             via.Ports.AddRange(new[] { v1, v2 });
-            AutoGroup hub = new AutoGroup { Id = "H1", Title = "Generic USB Hub", Subtitle = "4 ports Â· 480 Mbps", IsHub = true, ParentPortId = "A9" };
+            AutoGroup hub = new AutoGroup { Id = "H1", Title = "Generic USB Hub", Subtitle = "4 ports · 480 Mbps", IsHub = true, ParentPortId = "A9" };
             PhysPort h1 = P("H1", 1, 1, "USB Keyboard", 1, 0, 0, 2, true);
             PhysPort h2 = P("H2", 2, 0, null, 0, 0, 0, 2, true);
             hub.Ports.AddRange(new[] { h1, h2 });
@@ -105,7 +105,7 @@ namespace UsbPortBar
             ls.Data.Clusters[0].Name = "Front panel";
             ls.Data.Clusters[0].Slots.Insert(4, "");
             typeof(MainWindow).GetField("scan", NP).SetValue(mw, r);
-            typeof(MainWindow).GetField("status", NP).SetValue(mw, "9 devices Â· 12:34:56");
+            typeof(MainWindow).GetField("status", NP).SetValue(mw, "9 devices · 12:34:56");
             MethodInfo apply = typeof(MainWindow).GetMethod("ApplyTheme", NP);
             MethodInfo strip = typeof(MainWindow).GetMethod("BuildStrip", NP);
             MethodInfo exp = typeof(MainWindow).GetMethod("BuildExpanded", NP);
@@ -117,7 +117,7 @@ namespace UsbPortBar
                 string t = theme.ToLowerInvariant();
                 Snap((FrameworkElement)strip.Invoke(mw, new object[] { true }), desk, Path.Combine(outDir, "mini-" + t + ".png"));
                 Snap((FrameworkElement)strip.Invoke(mw, new object[] { false }), desk, Path.Combine(outDir, "strip-" + t + ".png"));
-                flash.SetValue(mw, "Learned: Port 3 â†’ Front panel");
+                flash.SetValue(mw, "Learned: Port 3 → Front panel");
                 Snap((FrameworkElement)exp.Invoke(mw, null), desk, Path.Combine(outDir, "expanded-" + t + ".png"));
                 // hero: all three sizes under each other
                 StackPanel hero = new StackPanel();

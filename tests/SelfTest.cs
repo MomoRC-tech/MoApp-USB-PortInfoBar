@@ -1,4 +1,4 @@
-// Self-tests with synthetic data for the parts that need hardware we don't have (10/20 Gbps links)
+﻿// Self-tests with synthetic data for the parts that need hardware we don't have (10/20 Gbps links)
 // or a person at the PC (learn mode). Run:  powershell -ExecutionPolicy Bypass -File .\test.ps1
 using System;
 using System.Collections.Generic;
@@ -150,6 +150,16 @@ namespace UsbPortBar
             Check("blink: on by default, old files too", LayoutStore.Parse("{\"Expanded\":true}").HighlightChanges, true);
             Check("blink: can be switched off", LayoutStore.Parse("{\"HighlightChanges\":false}").HighlightChanges, false);
 
+            // --- cluster view: rows of clusters ---
+            double[] cw = { 930, 490, 490 }, ch = { 430, 300, 300 };
+            Check("rows: flow into two rows", string.Join(",", RowLayout.Flow(cw, ch, 980)), "980,730");
+            Check("rows: one long row when allowed", string.Join(",", RowLayout.Flow(cw, ch, 5000)), "1910,430");
+            Check("rows: a cluster wider than the limit still gets its own row", string.Join(",", RowLayout.Flow(cw, ch, 500)), "930,1030");
+            Check("rows: three clusters wrap into two rows on a wide screen", RowLayout.PickWidth(cw, ch, 3000, 20, 110, 1.4), 980.0);
+            Check("rows: same on a laptop screen", RowLayout.PickWidth(cw, ch, 1257, 20, 110, 1.4), 980.0);
+            Check("rows: small clusters stay in one row", RowLayout.PickWidth(new double[] { 200, 200 }, new double[] { 100, 100 }, 1000, 20, 110, 1.4), 400.0);
+            Check("rows: never wider than the screen", RowLayout.PickWidth(new double[] { 930 }, new double[] { 430 }, 700, 20, 110, 1.4), 700.0);
+            Check("rows: no clusters", RowLayout.PickWidth(new double[0], new double[0], 800, 20, 110, 1.4), 800.0);
             Console.WriteLine(passed + " passed, " + failed + " failed");
             return failed == 0 ? 0 : 1;
         }

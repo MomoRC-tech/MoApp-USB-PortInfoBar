@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -240,6 +240,58 @@ namespace UsbPortBar
                     p.Max = m.SeenMax; p.MaxExact = true; p.MaxNote = "seen on this port";
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// Cluster view: how wide the rows of clusters may be. The clusters flow left to right and wrap into rows;
+    /// this picks the row width that gives the most "window-like" shape (not one very long strip), within the screen.
+    /// </summary>
+    internal static class RowLayout
+    {
+        /// <summary>Total size (width, height) when boxes flow in order into rows no wider than rowWidth.</summary>
+        public static double[] Flow(double[] w, double[] h, double rowWidth)
+        {
+            double cur = 0, rowH = 0, maxW = 0, total = 0;
+            for (int i = 0; i < w.Length; i++)
+            {
+                if (cur > 0 && cur + w[i] > rowWidth) { maxW = Math.Max(maxW, cur); total += rowH; cur = 0; rowH = 0; }
+                cur += w[i]; rowH = Math.Max(rowH, h[i]);
+            }
+            maxW = Math.Max(maxW, cur); total += rowH;
+            return new double[] { maxW, total };
+        }
+
+        /// <summary>
+        /// Row width (in the same units as the box widths) for the best shape. maxWidth is the hard limit (the screen);
+        /// extraW/extraH are the fixed header, legend and margins around the clusters; aspect is the wanted width:height.
+        /// Never narrower than the widest box unless maxWidth is smaller; the narrowest good shape wins a tie.
+        /// </summary>
+        public static double PickWidth(double[] w, double[] h, double maxWidth, double extraW, double extraH, double aspect)
+        {
+            if (w.Length == 0) return maxWidth;
+            double widest = w.Max();
+            double lo = Math.Min(widest, maxWidth);
+            List<double> cands = new List<double>();
+            for (int i = 0; i < w.Length; i++)
+            {
+                double s = 0;
+                for (int j = i; j < w.Length; j++)
+                {
+                    s += w[j];
+                    if (s >= lo && s <= maxWidth) cands.Add(s);
+                }
+            }
+            if (cands.Count == 0) return Math.Max(lo, Math.Min(maxWidth, w.Sum()));
+            cands.Sort();
+            double best = cands[0], bestCost = double.MaxValue;
+            foreach (double c in cands)
+            {
+                double[] sz = Flow(w, h, c);
+                double cost = Math.Abs(Math.Log((sz[0] + extraW) / (sz[1] + extraH)) - Math.Log(aspect));
+                if (cost < bestCost - 1e-9) { bestCost = cost; best = c; }
+            }
+            return best;
         }
     }
 }
