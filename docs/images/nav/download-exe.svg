@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="420" height="84" viewBox="0 0 420 84" role="img" aria-label="Download UsbPortBar.exe - Windows 11 · single file · no installer · no admin">
-<title>Download UsbPortBar.exe - Windows 11 · single file · no installer · no admin</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="84" viewBox="0 0 420 84" role="img" aria-label="Download MoUsb-PortInfo.exe - Windows 11 · single file · no installer · no admin">
+<title>Download MoUsb-PortInfo.exe - Windows 11 · single file · no installer · no admin</title>
 <g font-family="-apple-system,BlinkMacSystemFont,&apos;Segoe UI&apos;,&apos;Noto Sans&apos;,Helvetica,Arial,sans-serif">
 <defs><linearGradient id="btn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b7fd6"/><stop offset="1" stop-color="#1a64b4"/></linearGradient></defs>
 <rect x="0.75" y="6.75" width="418.5" height="76.5" rx="17" fill="#124a88"/>
@@ -10,7 +10,7 @@
 <path d="M0 -9 V3 M-5 -2 L0 3 L5 -2"/>
 <path d="M-9 3 V8 H9 V3"/>
 </g>
-<text x="84" y="36" font-size="22" fill="#ffffff" text-anchor="start" font-weight="700">Download UsbPortBar.exe</text>
+<text x="84" y="36" font-size="19.5" fill="#ffffff" text-anchor="start" font-weight="700">Download MoUsb-PortInfo.exe</text>
 <text x="84" y="58" font-size="12.5" fill="#e6f0fb" text-anchor="start">Windows 11 · single file · no installer · no admin</text>
 </g>
 </svg>

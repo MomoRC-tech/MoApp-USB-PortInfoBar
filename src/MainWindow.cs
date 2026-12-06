@@ -118,7 +118,7 @@ namespace UsbPortBar
 
         public MainWindow()
         {
-            Title = "USB Port Bar";
+            Title = "MoUsb-PortInfo";
             WindowStyle = WindowStyle.None;
             AllowsTransparency = true;
             Background = Brushes.Transparent;

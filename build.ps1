@@ -1,4 +1,4 @@
-﻿# Builds bin\UsbPortBar.exe with the C# compiler that ships with Windows (.NET Framework 4.8.x).
+# Builds bin\MoUsb-PortInfo.exe with the C# compiler that ships with Windows (.NET Framework 4.8.x).
 # No SDK or download needed. Run:  powershell -ExecutionPolicy Bypass -File .\build.ps1
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -34,8 +34,8 @@ $refs = @(
     "$fw\System.Xaml.dll", "$fw\System.Web.Extensions.dll", 'System.Core.dll'
 ) | ForEach-Object { "-r:$_" }
 
-& $csc -nologo -codepage:65001 -target:winexe -optimize+ -platform:anycpu "-out:$here\bin\UsbPortBar.exe" `
+& $csc -nologo -codepage:65001 -target:winexe -optimize+ -platform:anycpu "-out:$here\bin\MoUsb-PortInfo.exe" `
     "-win32manifest:$here\src\app.manifest" "-win32icon:$ico" @refs @src
 if ($LASTEXITCODE -ne 0) { throw "Build failed" }
-Write-Host "Built $here\bin\UsbPortBar.exe"
+Write-Host "Built $here\bin\MoUsb-PortInfo.exe"
 

@@ -12,7 +12,8 @@ namespace UsbPortBar
     internal static class Autostart
     {
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-        const string ValueName = "UsbPortBar";
+        const string ValueName = "MoUsb-PortInfo";
+        const string LegacyValueName = "UsbPortBar";   // written by versions before the rename
 
         /// <summary>Full path of the running exe.</summary>
         public static string ExePath { get { return Assembly.GetEntryAssembly().Location; } }
@@ -55,6 +56,7 @@ namespace UsbPortBar
                 {
                     if (on) k.SetValue(ValueName, "\"" + ExePath + "\"", RegistryValueKind.String);
                     else k.DeleteValue(ValueName, false);
+                    k.DeleteValue(LegacyValueName, false);
                 }
                 return null;
             }

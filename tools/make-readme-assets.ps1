@@ -65,13 +65,13 @@ $features = @(
 
 # Step cards 300x72.
 $steps = @(
-  @{ File = 'card-step-download'; Icon = 'download'; Title = "1 $dot Download"; Desc = 'Get UsbPortBar.exe from Releases' },
+  @{ File = 'card-step-download'; Icon = 'download'; Title = "1 $dot Download"; Desc = 'Get MoUsb-PortInfo.exe from Releases' },
   @{ File = 'card-step-run';      Icon = 'play';     Title = "2 $dot Start it"; Desc = 'Double-click; SmartScreen: Run anyway' },
   @{ File = 'card-step-arrange';  Icon = 'arrange';  Title = "3 $dot Arrange (optional)"; Desc = 'Teach it where your sockets are' }
 )
 
 # Download button 420x84 (no version number on purpose, so it never goes stale).
-$download = @{ File = 'download-exe'; Title = 'Download UsbPortBar.exe'
+$download = @{ File = 'download-exe'; Title = 'Download MoUsb-PortInfo.exe'
                Sub = "Windows 11 $dot single file $dot no installer $dot no admin" }
 
 # ---------------------------------------------------------------- icons
@@ -218,7 +218,7 @@ foreach ($t in $themes) {
     "<rect x=`"14`" y=`"2.25`" width=`"392`" height=`"1.5`" rx=`"0.75`" fill=`"#ffffff`" fill-opacity=`"0.35`"/>"
     "<circle cx=`"46`" cy=`"39`" r=`"24`" fill=`"#ffffff`" fill-opacity=`"0.2`"/>"
     (Icon 'download' 46 39 1.25)
-    (Text 84 36 22 '#ffffff' '700' $d.Title '')
+    (Text 84 36 19.5 '#ffffff' '700' $d.Title '')
     (Text 84 58 12.5 $t.BtnSub $null $d.Sub '')
   ) -join "`n"
   Save "$($d.File)$($t.Suffix).svg" (Svg 420 84 "$($d.Title) - $($d.Sub)" $inner); $count++

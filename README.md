@@ -1,18 +1,18 @@
 <a id="top"></a>
 
-# 🔌 USB Port Bar
+# 🔌 MoUsb-PortInfo
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png">
-    <img src="docs/images/hero-light.png" width="100%" alt="USB Port Bar in its three sizes: a mini bar with numbered coloured squares, a strip with the device names slanted under the squares, and the full cluster view with one card per USB socket showing speed now, maximum speed, a speed bar and the device name. Example data.">
+    <img src="docs/images/hero-light.png" width="100%" alt="MoUsb-PortInfo in its three sizes: a mini bar with numbered coloured squares, a strip with the device names slanted under the squares, and the full cluster view with one card per USB socket showing speed now, maximum speed, a speed bar and the device name. Example data.">
   </picture>
 </p>
 
 A small Windows 11 widget that shows **which USB device sits in which socket, how fast it runs and how fast the socket could go**. The sockets are grouped like they sit on your PC, so you can find the right one by looking at the widget instead of trying plugs.
 
 <p align="center">
-  <a href="https://github.com/MomoRC-tech/MoApp-USB-PortInfoBar/releases/latest/download/UsbPortBar.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/download-exe-dark.svg"><img src="docs/images/nav/download-exe.svg" width="420" alt="Download UsbPortBar.exe. Windows 11, single file, no installer, no admin."></picture></a>
+  <a href="https://github.com/MomoRC-tech/MoApp-USB-PortInfoBar/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/download-exe-dark.svg"><img src="docs/images/nav/download-exe.svg" width="420" alt="Download MoUsb-PortInfo.exe. Windows 11, single file, no installer, no admin."></picture></a>
 </p>
 <p align="center"><sub>One file, about 80 KB. <a href="https://github.com/MomoRC-tech/MoApp-USB-PortInfoBar/releases/latest">All releases and notes</a> · <a href="#get-started">First start and SmartScreen</a></sub></p>
 
@@ -80,7 +80,7 @@ When something is plugged in or pulled out, that socket **blinks for 5 seconds**
 ## 2. 🚀 Get started
 
 <p align="center">
-<a href="https://github.com/MomoRC-tech/MoApp-USB-PortInfoBar/releases/latest/download/UsbPortBar.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/card-step-download-dark.svg"><img src="docs/images/nav/card-step-download.svg" alt="1 · Download: Get UsbPortBar.exe from Releases" width="32%"></picture></a>
+<a href="https://github.com/MomoRC-tech/MoApp-USB-PortInfoBar/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/card-step-download-dark.svg"><img src="docs/images/nav/card-step-download.svg" alt="1 · Download: Get MoUsb-PortInfo.exe from Releases" width="32%"></picture></a>
 <a href="#first-start"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/card-step-run-dark.svg"><img src="docs/images/nav/card-step-run.svg" alt="2 · Start it: Double-click; SmartScreen: Run anyway" width="32%"></picture></a>
 <a href="#arrange"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/card-step-arrange-dark.svg"><img src="docs/images/nav/card-step-arrange.svg" alt="3 · Arrange (optional): Teach it where your sockets are" width="32%"></picture></a>
 </p>
@@ -88,7 +88,7 @@ When something is plugged in or pulled out, that socket **blinks for 5 seconds**
 <a id="first-start"></a>
 
 > [!TIP]
-> No installer and no admin rights are needed. Put `UsbPortBar.exe` anywhere you like and double-click it. It starts as a small bar; drag it where you want it. Right-click for **Size**, **Always on top**, **Start with Windows**, **Blink changed sockets**, **Theme** and **Exit**.
+> No installer and no admin rights are needed. Put `MoUsb-PortInfo.exe` anywhere you like and double-click it. It starts as a small bar; drag it where you want it. Right-click for **Size**, **Always on top**, **Start with Windows**, **Blink changed sockets**, **Theme** and **Exit**.
 
 > [!WARNING]
 > The exe is **not code-signed**, so Windows SmartScreen may show "Windows protected your PC" the first time. Choose **More info → Run anyway**. If you would rather not run a downloaded exe, [build it yourself](#developers) in one command; Windows already has everything needed.
@@ -136,9 +136,9 @@ The colour of a square, a speed text or a bar is the speed the device runs at **
 - **Widget (any size):** Size, Always on top, Start with Windows, Blink changed sockets, Theme, Refresh, Exit. In the cluster view, right-click the header or an empty spot.
 - **A card:** rename it, set its maximum speed, move it to another cluster, move it left or right, insert a gap, hide it, teach this slot, copy the details.
 - **A cluster title:** rename it, set the number of columns, move or delete it. On an automatic cluster (a hub or "Unsorted"), choose **Keep as my cluster** to keep it.
-- **Always on top** is off by default. **Start with Windows** adds `UsbPortBar` to your own Run list (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`); if you move the exe, the option shows as off and choosing it again updates the path.
+- **Always on top** is off by default. **Start with Windows** adds `MoUsb-PortInfo` to your own Run list (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`); if you move the exe, the option shows as off and choosing it again updates the path.
 - **Theme** follows the Windows app mode by default (Settings → Personalization → Colors → Choose your mode).
-- Your layout is saved in `%APPDATA%\UsbPortBar\layout.json`. Delete that file to start over.
+- Your layout is saved in `%APPDATA%\MoUsb-PortInfo\layout.json` (copied once from the old `UsbPortBar` folder if you used version 0.2). Delete that file to start over.
 
 </details>
 
@@ -182,7 +182,7 @@ The colour of a square, a speed text or a bar is the speed the device runs at **
 > Plain C# (WPF, built in code, no XAML) compiled with the compiler that ships with Windows. No SDK, NuGet package or download is needed.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\build.ps1    # builds bin\UsbPortBar.exe (about 80 KB)
+powershell -ExecutionPolicy Bypass -File .\build.ps1    # builds bin\MoUsb-PortInfo.exe (about 80 KB)
 powershell -ExecutionPolicy Bypass -File .\test.ps1     # self-tests, no USB hardware or window needed
 ```
 

@@ -53,22 +53,32 @@ namespace UsbPortBar
         public double Top { get; set; }
     }
 
-    /// <summary>Saved in %APPDATA%\UsbPortBar\layout.json.</summary>
+    /// <summary>Saved in %APPDATA%\MoUsb-PortInfo\layout.json (copied once from the old %APPDATA%\UsbPortBar folder).</summary>
     internal sealed class LayoutStore
     {
         public LayoutData Data = new LayoutData();
-        readonly string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "UsbPortBar", "layout.json");
+        readonly string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MoUsb-PortInfo", "layout.json");
         public string FilePath { get { return path; } }
 
         public void Load()
         {
             try
             {
+                MigrateOldFolder();
                 if (!File.Exists(path)) return;
                 LayoutData d = Parse(File.ReadAllText(path));
                 if (d != null) Data = d;
             }
             catch { /* corrupt file: start fresh, it is rewritten on the next save */ }
+        }
+
+        /// <summary>Versions before the rename saved in %APPDATA%\UsbPortBar; copy that layout over once.</summary>
+        void MigrateOldFolder()
+        {
+            string old = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(path)), "MoUsb-PortInfo", "layout.json");
+            if (File.Exists(path) || !File.Exists(old)) return;
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.Copy(old, path);
         }
 
         /// <summary>Reads a saved layout and fills in what older files lack. Null for an empty document.</summary>
