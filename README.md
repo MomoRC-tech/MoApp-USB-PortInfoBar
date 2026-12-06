@@ -14,7 +14,7 @@
 A small Windows 11 widget that shows **which USB device sits in which socket, how fast it runs and how fast the socket could go**. The sockets are grouped like they sit on your PC, so you can find the right one by looking at the widget instead of trying plugs.
 
 <p align="center">
-  <a href="https://github.com/MomoRC-tech/MoApp-USB-PortInfoBar/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/download-exe-dark.svg"><img src="docs/images/nav/download-exe.svg" width="420" alt="Download MoUsb-PortInfo.exe. Windows 11, single file, no installer, no admin."></picture></a>
+  <a href="https://github.com/MomoRC-tech/MoApp-USB-PortInfoBar/releases/latest/download/MoUsb-PortInfo.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/download-exe-dark.svg"><img src="docs/images/nav/download-exe.svg" width="420" alt="Download MoUsb-PortInfo.exe. Windows 11, single file, no installer, no admin."></picture></a>
 </p>
 <p align="center"><sub>One file, about 230 KB. <a href="https://github.com/MomoRC-tech/MoApp-USB-PortInfoBar/releases/latest">All releases and notes</a> · <a href="#get-started">First start and SmartScreen</a></sub></p>
 
@@ -96,7 +96,7 @@ The **gear button** on the bar opens a small settings window (also in the right-
 ## 2. 🚀 Get started
 
 <p align="center">
-<a href="https://github.com/MomoRC-tech/MoApp-USB-PortInfoBar/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/card-step-download-dark.svg"><img src="docs/images/nav/card-step-download.svg" alt="1 · Download: Get MoUsb-PortInfo.exe from Releases" width="32%"></picture></a>
+<a href="https://github.com/MomoRC-tech/MoApp-USB-PortInfoBar/releases/latest/download/MoUsb-PortInfo.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/card-step-download-dark.svg"><img src="docs/images/nav/card-step-download.svg" alt="1 · Download: Get MoUsb-PortInfo.exe from Releases" width="32%"></picture></a>
 <a href="#first-start"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/card-step-run-dark.svg"><img src="docs/images/nav/card-step-run.svg" alt="2 · Start it: Double-click; SmartScreen: Run anyway" width="32%"></picture></a>
 <a href="#arrange"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/card-step-arrange-dark.svg"><img src="docs/images/nav/card-step-arrange.svg" alt="3 · Arrange (optional): Teach it where your sockets are" width="32%"></picture></a>
 </p>
@@ -136,7 +136,7 @@ The **gear button** on the bar opens a small settings window (also in the right-
 - **Scan it.** Upload the exe to [virustotal.com](https://www.virustotal.com). Tiny unsigned programs sometimes get one or two false alarms from lesser-known scanners; check what the major ones say.
 - **Watch it.** Task Manager → Details shows it using almost no CPU, and Resource Monitor → Network shows no connections.
 
-**Why not just sign it?** A code-signing certificate costs money every year and does not remove the first-weeks warning by itself. Signing is on the to-do list; see [Known limits](#limits).
+**Why not just sign it?** A code-signing certificate costs money every year and does not remove the first-weeks warning by itself. The exe is therefore not signed; see [Known limits](#limits).
 
 </details>
 <a id="arrange"></a>
@@ -213,7 +213,7 @@ The colour of a square, a speed text or a bar is the speed the device runs at **
 <br>
 
 - 10/20 Gbps detection and the "seen" refinement are covered by the self-tests with synthetic data, but not yet with a real 10/20 Gbps device (none was available).
-- The exe is not code-signed (SmartScreen warning on first start). Signing through a free open-source program or winget is planned.
+- The exe is not code-signed (SmartScreen warning on first start).
 - Sockets on an external hub are tied to where the hub is plugged in. Move the hub and they show up as new sockets.
 - The maximum for mainboard USB 3 sockets is an estimate (`~`) until a fast device has been seen there or you set it.
 - USB4/Thunderbolt tunnelled USB is shown as plain USB, with no USB4 link details.
