@@ -32,7 +32,9 @@ namespace UsbPortBar
             Clusters = new List<ClusterDef>();
             Ports = new Dictionary<string, PortMeta>(StringComparer.OrdinalIgnoreCase);
             Left = double.NaN; Top = double.NaN;
+            Theme = ThemeSystem;
         }
+        public const string ThemeSystem = "System", ThemeDark = "Dark", ThemeLight = "Light";
         public List<ClusterDef> Clusters { get; set; }
         public Dictionary<string, PortMeta> Ports { get; set; }
         public bool Initialized { get; set; }
@@ -40,6 +42,8 @@ namespace UsbPortBar
         /// <summary>Keep the widget above other windows (off by default; toggle in the header or the strip menu).</summary>
         public bool AlwaysOnTop { get; set; }
         public bool ShowHidden { get; set; }
+        /// <summary>"System" (follow Windows, default), "Dark" or "Light".</summary>
+        public string Theme { get; set; }
         public double Left { get; set; }
         public double Top { get; set; }
     }
@@ -56,16 +60,32 @@ namespace UsbPortBar
             try
             {
                 if (!File.Exists(path)) return;
-                LayoutData d = new JavaScriptSerializer().Deserialize<LayoutData>(File.ReadAllText(path));
-                if (d == null) return;
-                if (d.Clusters == null) d.Clusters = new List<ClusterDef>();
-                Dictionary<string, PortMeta> ports = new Dictionary<string, PortMeta>(StringComparer.OrdinalIgnoreCase);
-                if (d.Ports != null) foreach (KeyValuePair<string, PortMeta> kv in d.Ports) ports[kv.Key] = kv.Value;
-                d.Ports = ports;
-                foreach (ClusterDef c in d.Clusters) { if (c.Slots == null) c.Slots = new List<string>(); if (c.Columns < 1) c.Columns = 1; }
-                Data = d;
+                LayoutData d = Parse(File.ReadAllText(path));
+                if (d != null) Data = d;
             }
             catch { /* corrupt file: start fresh, it is rewritten on the next save */ }
+        }
+
+        /// <summary>Reads a saved layout and fills in what older files lack. Null for an empty document.</summary>
+        public static LayoutData Parse(string json)
+        {
+            LayoutData d = new JavaScriptSerializer().Deserialize<LayoutData>(json);
+            if (d == null) return null;
+            if (d.Clusters == null) d.Clusters = new List<ClusterDef>();
+            Dictionary<string, PortMeta> ports = new Dictionary<string, PortMeta>(StringComparer.OrdinalIgnoreCase);
+            if (d.Ports != null) foreach (KeyValuePair<string, PortMeta> kv in d.Ports) ports[kv.Key] = kv.Value;
+            d.Ports = ports;
+            foreach (ClusterDef c in d.Clusters) { if (c.Slots == null) c.Slots = new List<string>(); if (c.Columns < 1) c.Columns = 1; }
+            d.Theme = NormalizeTheme(d.Theme);
+            return d;
+        }
+
+        /// <summary>"Dark" or "Light" (any case); everything else, including missing, is "System".</summary>
+        public static string NormalizeTheme(string t)
+        {
+            if (string.Equals(t, LayoutData.ThemeDark, StringComparison.OrdinalIgnoreCase)) return LayoutData.ThemeDark;
+            if (string.Equals(t, LayoutData.ThemeLight, StringComparison.OrdinalIgnoreCase)) return LayoutData.ThemeLight;
+            return LayoutData.ThemeSystem;
         }
 
         public string Save()
