@@ -16,7 +16,7 @@ A small Windows 11 widget that shows **which USB device sits in which socket, ho
 <p align="center">
   <a href="https://github.com/MomoRC-tech/MoApp-USB-PortInfoBar/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/download-exe-dark.svg"><img src="docs/images/nav/download-exe.svg" width="420" alt="Download MoUsb-PortInfo.exe. Windows 11, single file, no installer, no admin."></picture></a>
 </p>
-<p align="center"><sub>One file, about 80 KB. <a href="https://github.com/MomoRC-tech/MoApp-USB-PortInfoBar/releases/latest">All releases and notes</a> · <a href="#get-started">First start and SmartScreen</a></sub></p>
+<p align="center"><sub>One file, about 230 KB. <a href="https://github.com/MomoRC-tech/MoApp-USB-PortInfoBar/releases/latest">All releases and notes</a> · <a href="#get-started">First start and SmartScreen</a></sub></p>
 
 <a href="#features"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/menu-readme-1-dark.svg"><img src="docs/images/nav/menu-readme-1.svg" alt="1 · Features" height="30"></picture></a> <a href="#get-started"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/menu-readme-2-dark.svg"><img src="docs/images/nav/menu-readme-2.svg" alt="2 · Get started" height="30"></picture></a> <a href="#developers"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/menu-readme-3-dark.svg"><img src="docs/images/nav/menu-readme-3.svg" alt="3 · For developers" height="30"></picture></a>
 
@@ -198,7 +198,7 @@ The colour of a square, a speed text or a bar is the speed the device runs at **
 > Plain C# (WPF, built in code, no XAML) compiled with the compiler that ships with Windows. No SDK, NuGet package or download is needed.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\build.ps1    # builds bin\MoUsb-PortInfo.exe (about 80 KB)
+powershell -ExecutionPolicy Bypass -File .\build.ps1    # builds bin\MoUsb-PortInfo.exe (about 230 KB)
 powershell -ExecutionPolicy Bypass -File .\test.ps1     # self-tests, no USB hardware or window needed
 ```
 
