@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="84" viewBox="0 0 420 84" role="img" aria-label="Download UsbPortBar.exe - Windows 11 · single file · no installer · no admin">
+<title>Download UsbPortBar.exe - Windows 11 · single file · no installer · no admin</title>
+<g font-family="-apple-system,BlinkMacSystemFont,&apos;Segoe UI&apos;,&apos;Noto Sans&apos;,Helvetica,Arial,sans-serif">
+<defs><linearGradient id="btn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b7fd6"/><stop offset="1" stop-color="#1a64b4"/></linearGradient></defs>
+<rect x="0.75" y="6.75" width="418.5" height="76.5" rx="17" fill="#124a88"/>
+<rect x="0.75" y="0.75" width="418.5" height="76.5" rx="17" fill="url(#btn)" stroke="#124a88" stroke-width="1.5"/>
+<rect x="14" y="2.25" width="392" height="1.5" rx="0.75" fill="#ffffff" fill-opacity="0.35"/>
+<circle cx="46" cy="39" r="24" fill="#ffffff" fill-opacity="0.2"/>
+<g transform="translate(46 39) scale(1.25)" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M0 -9 V3 M-5 -2 L0 3 L5 -2"/>
+<path d="M-9 3 V8 H9 V3"/>
+</g>
+<text x="84" y="36" font-size="22" fill="#ffffff" text-anchor="start" font-weight="700">Download UsbPortBar.exe</text>
+<text x="84" y="58" font-size="12.5" fill="#e6f0fb" text-anchor="start">Windows 11 · single file · no installer · no admin</text>
+</g>
+</svg>

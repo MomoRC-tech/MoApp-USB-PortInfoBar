@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="132" viewBox="0 0 280 132" role="img" aria-label="Light and dark: Follows Windows and switches live, or pick one yourself">
+<title>Light and dark: Follows Windows and switches live, or pick one yourself</title>
+<g font-family="-apple-system,BlinkMacSystemFont,&apos;Segoe UI&apos;,&apos;Noto Sans&apos;,Helvetica,Arial,sans-serif">
+<rect x="0.75" y="0.75" width="278.5" height="130.5" rx="14" fill="#151b23" stroke="#3d444d" stroke-width="1.5"/>
+<rect x="20" y="0.75" width="40" height="3.5" rx="1.75" fill="#4C9AEB"/>
+<circle cx="40" cy="38" r="18" fill="#1F6FC4"/>
+<g transform="translate(40 38)" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="0" cy="0" r="9"/>
+<path d="M0 -9 A9 9 0 0 1 0 9 Z" fill="#ffffff"/>
+</g>
+<text x="22" y="84" font-size="17" fill="#f0f6fc" text-anchor="start" font-weight="600">Light and dark</text>
+<text x="22" y="105" font-size="13.5" fill="#9198a1" text-anchor="start">Follows Windows and switches</text>
+<text x="22" y="123" font-size="13.5" fill="#9198a1" text-anchor="start">live, or pick one yourself</text>
+</g>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="30" viewBox="0 0 100 30" role="img" aria-label="1 · Features">
+<title>1 · Features</title>
+<g font-family="-apple-system,BlinkMacSystemFont,&apos;Segoe UI&apos;,&apos;Noto Sans&apos;,Helvetica,Arial,sans-serif">
+<rect x="0.75" y="0.75" width="98" height="28.5" rx="14.25" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<circle cx="15" cy="15" r="10" fill="#1F6FC4"/>
+<text x="15" y="19.3" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="600">1</text>
+<text x="30" y="19.6" font-size="13" fill="#1f2328" text-anchor="start" font-weight="600">Features</text>
+</g>
+</svg>

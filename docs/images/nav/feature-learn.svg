@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="132" viewBox="0 0 280 132" role="img" aria-label="Teach it your PC: Plug a device in and the socket lands in the slot you picked">
+<title>Teach it your PC: Plug a device in and the socket lands in the slot you picked</title>
+<g font-family="-apple-system,BlinkMacSystemFont,&apos;Segoe UI&apos;,&apos;Noto Sans&apos;,Helvetica,Arial,sans-serif">
+<rect x="0.75" y="0.75" width="278.5" height="130.5" rx="14" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+<rect x="20" y="0.75" width="40" height="3.5" rx="1.75" fill="#1F6FC4"/>
+<circle cx="40" cy="38" r="18" fill="#1F6FC4"/>
+<g transform="translate(40 38)" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M0 -8 L11 -3 L0 2 L-11 -3 Z"/>
+<path d="M-6 -0.2 V5 C-3.5 8 3.5 8 6 5 V-0.2"/>
+<path d="M11 -3 V4"/>
+</g>
+<text x="22" y="84" font-size="17" fill="#1f2328" text-anchor="start" font-weight="600">Teach it your PC</text>
+<text x="22" y="105" font-size="13.5" fill="#59636e" text-anchor="start">Plug a device in and the socket</text>
+<text x="22" y="123" font-size="13.5" fill="#59636e" text-anchor="start">lands in the slot you picked</text>
+</g>
+</svg>
