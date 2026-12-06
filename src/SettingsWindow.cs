@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -49,7 +49,7 @@ namespace UsbPortBar
 
         // ------------------------------------------------------------------ state
 
-        string Key()
+        string StateKey()
         {
             LayoutData d = main.Store.Data;
             return Th.IsLight + "|" + d.Theme + "|" + d.Expanded + "|" + d.Mini + "|" + main.Topmost + "|" + d.HighlightChanges + "|" + Autostart.IsEnabled;
@@ -58,12 +58,12 @@ namespace UsbPortBar
         /// <summary>Called by the main window after every render: rebuilds only when a setting was changed elsewhere (menu, theme switch).</summary>
         public void Sync()
         {
-            if (Key() != stateKey) Rebuild();
+            if (StateKey() != stateKey) Rebuild();
         }
 
         public void Rebuild()
         {
-            stateKey = Key();
+            stateKey = StateKey();
             Topmost = main.Topmost;
 
             DockPanel dock = new DockPanel { LastChildFill = true };
@@ -160,7 +160,7 @@ namespace UsbPortBar
             body.Children.Add(InfoRow("Website", Link("github.com/MomoRC-tech/MoApp-USB-PortInfoBar", Repo)));
             body.Children.Add(InfoRow("Problems", Link("Report on GitHub", Repo + "/issues")));
             StackPanel file = new StackPanel();
-            TextBlock path = T(main.Store.FilePath, 11.5, Th.Text, false); path.TextWrapping = TextWrapping.Wrap;
+            TextBlock path = T(ShownPath(), 11.5, Th.Text, false); path.TextWrapping = TextWrapping.Wrap;
             file.Children.Add(path);
             file.Children.Add(Link("Open folder", null, delegate { OpenFolder(); }));
             body.Children.Add(InfoRow("Settings file", file));
@@ -186,13 +186,36 @@ namespace UsbPortBar
             return v == null ? "unknown" : v.Major + "." + v.Minor + "." + v.Build;
         }
 
+        /// <summary>"Windows 11 25H2 (build 26300)" from the registry; Environment.OSVersion lies without a compatibility manifest.</summary>
         static string SystemText()
         {
             string fx;
             try { fx = RuntimeInformation.FrameworkDescription; } catch (Exception) { fx = ".NET Framework " + Environment.Version; }
-            return "Windows " + Environment.OSVersion.Version + " · " + fx;
+            string os = "Windows";
+            try
+            {
+                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion"))
+                {
+                    int build; int.TryParse(Convert.ToString(k.GetValue("CurrentBuildNumber")), out build);
+                    string disp = Convert.ToString(k.GetValue("DisplayVersion"));
+                    os = build >= 22000 ? "Windows 11" : "Windows 10";
+                    if (!string.IsNullOrEmpty(disp)) os += " " + disp;
+                    os += " (build " + build + ")";
+                }
+            }
+            catch (Exception) { os = "Windows " + Environment.OSVersion.Version; }
+            return os + " · " + fx;
         }
 
+        /// <summary>Settings path for display: %APPDATA% instead of the user's folder name.</summary>
+        internal static string PathLabel;
+        string ShownPath()
+        {
+            if (PathLabel != null) return PathLabel;
+            string full = main.Store.FilePath;
+            string appdata = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            return full.StartsWith(appdata, StringComparison.OrdinalIgnoreCase) ? "%APPDATA%" + full.Substring(appdata.Length) : full;
+        }
         string InfoText()
         {
             return AppName + " " + VersionText() + Environment.NewLine + SystemText() + Environment.NewLine

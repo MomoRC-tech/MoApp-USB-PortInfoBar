@@ -1,6 +1,8 @@
 <a id="top"></a>
 
-# 🔌 MoUsb-PortInfo
+<p align="center"><img src="docs/images/logo.svg" width="120" alt="MoUsb-PortInfo logo: a teal round badge with a white USB plug that looks like a friendly face and the text MomoRC"></p>
+
+<h1 align="center">MoUsb-PortInfo</h1>
 
 <p align="center">
   <picture>
@@ -32,12 +34,12 @@ A small Windows 11 widget that shows **which USB device sits in which socket, ho
 <p align="center">
 <a href="#get-started" title="Devices behind a hub get their own cluster 'on Port n'. The USB 2 and USB 3 halves of one connector are shown as one socket, even through the on-card hub of a VIA VL805."><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/feature-hubs-dark.svg"><img src="docs/images/nav/feature-hubs.svg" alt="Hubs and USB 2 + 3 pairs: Hubs get their own cluster; both halves of a socket become one" width="32%"></picture></a>
 <a href="#get-started" title="Click Learn port, pick a slot, then plug a device into the real socket. The app sees which socket changed and puts it in the slot."><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/feature-learn-dark.svg"><img src="docs/images/nav/feature-learn.svg" alt="Teach it your PC: Plug a device in and the socket lands in the slot you picked" width="32%"></picture></a>
-<a href="#sizes" title="Mini (squares only), strip (with device names) and the full cluster view. Click to step up, right-click to choose."><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/feature-sizes-dark.svg"><img src="docs/images/nav/feature-sizes.svg" alt="Three sizes: Mini, strip or full cluster view; click to open, right-click to choose" width="32%"></picture></a>
+<a href="#sizes" title="Mini (squares only), strip (with device names) and the full cluster view. Switch with the buttons on the bar, click to step up, right-click to choose."><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/feature-sizes-dark.svg"><img src="docs/images/nav/feature-sizes.svg" alt="Three sizes: Mini, strip or full cluster view; click to open, right-click to choose" width="32%"></picture></a>
 </p>
 <p align="center">
 <a href="#get-started" title="A yellow border with a warning sign appears when both the device and the socket could go faster, so the cable, adapter or hub is probably the limit."><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/feature-warning-dark.svg"><img src="docs/images/nav/feature-warning.svg" alt="Slow-cable warning: A yellow warning when cable, adapter or hub holds a device back" width="32%"></picture></a>
 <a href="#get-started" title="Follows the Windows light or dark mode and switches live. You can also fix it to light or dark."><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/feature-themes-dark.svg"><img src="docs/images/nav/feature-themes.svg" alt="Light and dark: Follows Windows and switches live, or pick one yourself" width="32%"></picture></a>
-<a href="#get-started" title="Both are off by default and switched on from the right-click menu. Start with Windows needs no admin rights."><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/feature-startup-dark.svg"><img src="docs/images/nav/feature-startup.svg" alt="On top, autostart: Optional: stay above other windows and start with Windows" width="32%"></picture></a>
+<a href="#get-started" title="Both are off by default and switched on in Settings (the gear button). Start with Windows needs no admin rights."><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/feature-startup-dark.svg"><img src="docs/images/nav/feature-startup.svg" alt="On top, autostart: Optional: stay above other windows and start with Windows" width="32%"></picture></a>
 </p>
 
 <p align="center"><sub>Hover a card for details. The widget updates by itself when you plug or unplug something (F5 refreshes by hand).</sub></p>
@@ -46,7 +48,7 @@ A small Windows 11 widget that shows **which USB device sits in which socket, ho
 
 ### Three sizes
 
-Click the widget to step up one size, or right-click and choose **Size**. The choice is saved.
+Use the three-button **view switch** on the bar (mini, strip, cluster view), click the widget to step up one size, or right-click and choose **Size**. The choice is saved.
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/mini-dark.png"><img src="docs/images/mini-light.png" width="500" alt="Mini size: numbered coloured squares in small groups, one square per socket. Example data."></picture>
@@ -67,12 +69,26 @@ Click the widget to step up one size, or right-click and choose **Size**. The ch
 
 ### Changes blink
 
-When something is plugged in or pulled out, that socket **blinks for 5 seconds** in every size, so you can see which one it was. It also shows which socket a new hub or adapter went into. Switch it off with **Blink changed sockets** in the right-click menu.
+When something is plugged in or pulled out, that socket **blinks for 5 seconds** in every size, so you can see which one it was. It also shows which socket a new hub or adapter went into. Switch it off with **Blink changed sockets** in Settings.
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/blink-dark.png"><img src="docs/images/blink-light.png" width="100%" alt="Two sockets highlighted with a bright ring in the mini bar and in the cluster view, right after a device was plugged in. Example data."></picture>
 </p>
 <p align="center"><sub>One frame of the blink: Port 3 and the second VIA port are highlighted in the mini bar and in the cluster view.</sub></p>
+
+<a id="settings"></a>
+
+### Settings and About
+
+The **gear button** on the bar opens a small settings window (also in the right-click menu). **General** has *Always on top*, *Start with Windows* and *Blink changed sockets*. **Appearance** has the theme and the size. **About** shows the version, who made it, the project page, where your settings file lives, and a **Copy info** button that puts the version and system details on the clipboard for a bug report.
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-general-dark.png"><img src="docs/images/settings-general-light.png" width="31%" alt="Settings, General tab: switches for Always on top, Start with Windows and Blink changed sockets."></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-appearance-dark.png"><img src="docs/images/settings-appearance-light.png" width="31%" alt="Settings, Appearance tab: theme System, Dark or Light, and size Mini, Strip or Cluster view."></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-about-dark.png"><img src="docs/images/settings-about-light.png" width="31%" alt="Settings, About tab: logo, name, version, creator, website, settings file and system information."></picture>
+</p>
+<p align="center"><sub>General, Appearance and About.</sub></p>
+
 ---
 
 <a id="get-started"></a>
@@ -88,7 +104,7 @@ When something is plugged in or pulled out, that socket **blinks for 5 seconds**
 <a id="first-start"></a>
 
 > [!TIP]
-> No installer and no admin rights are needed. Put `MoUsb-PortInfo.exe` anywhere you like and double-click it. It starts as a small bar; drag it where you want it. Right-click for **Size**, **Always on top**, **Start with Windows**, **Blink changed sockets**, **Theme** and **Exit**.
+> No installer and no admin rights are needed. Put `MoUsb-PortInfo.exe` anywhere you like and double-click it. It starts as a small bar; drag it where you want it. The three buttons switch the size and the gear opens **Settings** (always on top, start with Windows, blink, theme). Right-click gives the same options plus **Exit**.
 
 > [!WARNING]
 > The exe is **not code-signed**, so Windows SmartScreen may show "Windows protected your PC" the first time. Choose **More info → Run anyway**. If you would rather not run a downloaded exe, [build it yourself](#developers) in one command; Windows already has everything needed.
@@ -133,7 +149,7 @@ The colour of a square, a speed text or a bar is the speed the device runs at **
 
 <br>
 
-- **Widget (any size):** Size, Always on top, Start with Windows, Blink changed sockets, Theme, Refresh, Exit. In the cluster view, right-click the header or an empty spot.
+- **Widget (any size):** Settings, Size, Always on top, Start with Windows, Blink changed sockets, Theme, Refresh, Exit. In the cluster view, right-click the header or an empty spot.
 - **A card:** rename it, set its maximum speed, move it to another cluster, move it left or right, insert a gap, hide it, teach this slot, copy the details.
 - **A cluster title:** rename it, set the number of columns, move or delete it. On an automatic cluster (a hub or "Unsorted"), choose **Keep as my cluster** to keep it.
 - **Always on top** is off by default. **Start with Windows** adds `MoUsb-PortInfo` to your own Run list (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`); if you move the exe, the option shows as off and choosing it again updates the path.
@@ -200,7 +216,7 @@ powershell -ExecutionPolicy Bypass -File .\test.ps1     # self-tests, no USB har
 | Rights | Normal user, no admin |
 | Tested hardware | AMD chipset xHCI (1022:43EE), AMD CPU xHCI (1022:149C), VIA VL805 PCIe card (1106:3483) |
 
-`build.ps1` also draws `bin\app.ico`.
+The icon and logo are ready-made in `assets\` (`tools\make-logo.ps1` redraws them) and are built into the exe.
 
 </details>
 
@@ -222,11 +238,14 @@ powershell -ExecutionPolicy Bypass -File .\test.ps1     # self-tests, no USB har
 - `src\Usb.cs`: scans controllers, hubs and ports, merges USB 2/3 halves into sockets, works out the maximum speed
 - `src\Layout.cs`: saved clusters, labels and overrides
 - `src\Autostart.cs`: "Start with Windows" (per-user Run key)
-- `src\MainWindow.cs`: mini, strip and cluster views, learn mode, menus, themes
-- `src\Program.cs`, `src\app.manifest`: start-up, single instance, per-monitor DPI
+- `src\MainWindow.cs`: mini, strip and cluster views, view switch, gear button, learn mode, menus, themes
+- `src\SettingsWindow.cs`: Settings window with General, Appearance and About
+- `src\Logo.cs`: loads the logo built into the exe
+- `src\Program.cs`, `src\AssemblyInfo.cs`, `src\app.manifest`: start-up, single instance, version, per-monitor DPI
 - `tests\SelfTest.cs`, `test.ps1`: self-tests
 - `tools\Dump.cs`: console dump of the USB tree, for debugging
 - `tools\make-screenshots.ps1`, `tools\Screenshots.cs`: render the README screenshots from synthetic data into `docs\images\`
+- `assets\`, `tools\make-logo.ps1`: app icon and logo (SVG sources in `docs\images\`)
 - `tools\make-readme-assets.ps1`: generates the SVG cards and buttons in `docs\images\nav\`
 
 </details>
