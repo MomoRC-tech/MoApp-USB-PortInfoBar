@@ -20,10 +20,15 @@ It is a normal window by default, so other windows can cover it. To keep it abov
 click **On top** in the cluster view header or right-click the strip and choose **Always on top**.
 Click again to turn it off. The choice is saved.
 
-To start the widget when you sign in to Windows, right-click the strip (or the cluster view header) and choose
+To start the widget when you sign in to Windows, right-click the strip (or the header or an empty spot of the cluster view) and choose
 **Start with Windows**. It adds `UsbPortBar` to your own Run list in the registry
 (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, no admin needed) with the path of the exe you started.
 If you move the exe, the option shows as off: choose it again to update the path.
+
+**Theme:** light or dark. By default it follows the Windows app mode (Settings → Personalization → Colors → Choose your mode) and
+switches at once when Windows does. To fix it, right-click the strip, or the header or an empty spot of the cluster view, and choose
+**Theme → System / Dark / Light**. The choice is saved. The speed colours keep their hue in both themes (a little darker
+in the light theme so the text stays readable).
 
 ## Colours and marks
 
@@ -92,7 +97,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 The result is `bin\UsbPortBar.exe` (about 80 KB, a single file). `build.ps1` also draws `bin\app.ico`.
 
 Self-tests (synthetic data, no USB hardware or window needed). They cover 10/20 Gbps link decoding, speed classes,
-the ⚠ rule, the "seen" and user maximums, and how learn mode finds the changed socket:
+the ⚠ rule, the "seen" and user maximums, how learn mode finds the changed socket, and the Theme setting of older layout files:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\test.ps1
@@ -117,4 +122,3 @@ powershell -ExecutionPolicy Bypass -File .\test.ps1
 - Sockets on an external hub are tied to where the hub is plugged in. Move the hub and they show up as new sockets.
 - The maximum for mainboard USB 3 sockets is an estimate (`~`) until a fast device has been seen there or you set it.
 - USB4/Thunderbolt tunnelled USB is shown as plain USB, with no USB4 link details.
-- Dark theme only.

@@ -14,6 +14,10 @@ using System.Windows.Threading;
 
 namespace UsbPortBar
 {
+    /// <summary>
+    /// Colour palette. Two palettes (dark, light), one active. Views read these fields every time they are built,
+    /// so after Apply() a full Render() uses the new palette everywhere.
+    /// </summary>
     internal static class Th
     {
         static SolidColorBrush B(uint argb)
@@ -21,13 +25,51 @@ namespace UsbPortBar
             SolidColorBrush b = new SolidColorBrush(Color.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb));
             b.Freeze(); return b;
         }
-        public static readonly Brush Window = B(0xF51E1F22), Cluster = B(0xFF2A2B2F), Card = B(0xFF323438), CardBorder = B(0xFF46484E),
-            Text = B(0xFFF1F1F1), Text2 = B(0xFFA6A8AD), Muted = B(0xFF73767C), Sep = B(0xFF46484E),
-            Warn = B(0xFFF2C94C), Error = B(0xFFE5534B), ComBg = B(0xFF3B3566), ComFg = B(0xFFCBC3FF),
-            Accent = B(0xFF3D8FE6), Hover = B(0xFF3A3C41), Pill = B(0xE61E1F22), Transparent = Brushes.Transparent;
-        static readonly Brush[] Speeds = { B(0xFF8E9196), B(0xFF8E9196), B(0xFFF2A23A), B(0xFF3D8FE6), B(0xFF1FA37A), B(0xFF8C7CF0) };
-        public static Brush SpeedBrush(int c) { return c >= 0 && c < 6 ? Speeds[c] : Muted; }
+        public static Brush Window, Cluster, Card, CardBorder, Text, Text2, Muted, Sep, Warn, Error, ComBg, ComFg, Accent, Hover, Pill;
+        public static readonly Brush Transparent = Brushes.Transparent;
+        static Brush[] Speeds;
         public static readonly FontFamily Font = new FontFamily("Segoe UI Variable Text, Segoe UI");
+        public static bool IsLight { get; private set; }
+
+        static Th() { Apply(false); }
+
+        public static void Apply(bool light)
+        {
+            IsLight = light;
+            if (!light)
+            {
+                Window = B(0xF51E1F22); Cluster = B(0xFF2A2B2F); Card = B(0xFF323438); CardBorder = B(0xFF46484E);
+                Text = B(0xFFF1F1F1); Text2 = B(0xFFA6A8AD); Muted = B(0xFF73767C); Sep = B(0xFF46484E);
+                Warn = B(0xFFF2C94C); Error = B(0xFFE5534B); ComBg = B(0xFF3B3566); ComFg = B(0xFFCBC3FF);
+                Accent = B(0xFF3D8FE6); Hover = B(0xFF3A3C41); Pill = B(0xE61E1F22);
+                Speeds = new Brush[] { B(0xFF8E9196), B(0xFF8E9196), B(0xFFF2A23A), B(0xFF3D8FE6), B(0xFF1FA37A), B(0xFF8C7CF0) };
+            }
+            else
+            {
+                // Same hues, darker shades where they are used as text on white cards (WCAG AA >= 4.5:1)
+                Window = B(0xF5F3F4F6); Cluster = B(0xFFE8EAEE); Card = B(0xFFFFFFFF); CardBorder = B(0xFFC4C8CF);
+                Text = B(0xFF1B1C1F); Text2 = B(0xFF4F535A); Muted = B(0xFF62666D); Sep = B(0xFFCDD0D6);
+                Warn = B(0xFF866300); Error = B(0xFFC3352C); ComBg = B(0xFFE6E1FF); ComFg = B(0xFF4A3DA6);
+                Accent = B(0xFF0F62C2); Hover = B(0xFFDFE2E7); Pill = B(0xEBF7F8FA);
+                Speeds = new Brush[] { B(0xFF676B72), B(0xFF676B72), B(0xFFB45E00), B(0xFF1F6FC4), B(0xFF0B7754), B(0xFF6650D4) };
+            }
+        }
+
+        /// <summary>Windows "app mode": HKCU\...\Themes\Personalize, AppsUseLightTheme (1 = light, missing = dark).</summary>
+        public static bool SystemUsesLight()
+        {
+            try
+            {
+                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"))
+                {
+                    object v = k == null ? null : k.GetValue("AppsUseLightTheme");
+                    return v is int && (int)v == 1;
+                }
+            }
+            catch (Exception) { return false; }
+        }
+
+        public static Brush SpeedBrush(int c) { return c >= 0 && c < 6 ? Speeds[c] : Muted; }
     }
 
     /// <summary>A port slot as shown on screen.</summary>
@@ -78,6 +120,7 @@ namespace UsbPortBar
             UseLayoutRounding = true;
             TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
             store.Load();
+            ApplyTheme();
             Topmost = store.Data.AlwaysOnTop;
             if (!double.IsNaN(store.Data.Left)) { Left = store.Data.Left; Top = store.Data.Top; }
             else WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -100,7 +143,40 @@ namespace UsbPortBar
         IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
             if (msg == 0x0219) { debounce.Stop(); debounce.Start(); }   // WM_DEVICECHANGE
+            else if (msg == 0x001A && lParam != IntPtr.Zero && store.Data.Theme == LayoutData.ThemeSystem   // WM_SETTINGCHANGE
+                && Marshal.PtrToStringUni(lParam) == "ImmersiveColorSet")
+                Dispatcher.BeginInvoke(new Action(delegate { bool was = Th.IsLight; ApplyTheme(); if (Th.IsLight != was) Render(); }));
             return IntPtr.Zero;
+        }
+
+        // ------------------------------------------------------------------ theme
+
+        /// <summary>Activates the palette for the saved Theme setting ("System" follows Windows' app mode).</summary>
+        void ApplyTheme()
+        {
+            string t = store.Data.Theme;
+            Th.Apply(t == LayoutData.ThemeLight || (t != LayoutData.ThemeDark && Th.SystemUsesLight()));
+        }
+
+        void SetTheme(string theme)
+        {
+            store.Data.Theme = theme;
+            ApplyTheme();
+            SaveLayout();
+            Render();
+        }
+
+        MenuItem ThemeMenu()
+        {
+            MenuItem m = new MenuItem { Header = "Theme" };
+            foreach (string t in new[] { LayoutData.ThemeSystem, LayoutData.ThemeDark, LayoutData.ThemeLight })
+            {
+                string choice = t;
+                MenuItem mi = Item(t == LayoutData.ThemeSystem ? "System (follow Windows)" : t, delegate { SetTheme(choice); });
+                mi.IsChecked = store.Data.Theme == t;
+                m.Items.Add(mi);
+            }
+            return m;
         }
 
         void OnKey(object s, KeyEventArgs e)
@@ -377,6 +453,7 @@ namespace UsbPortBar
             MenuItem top = Item("Always on top", delegate { ToggleTopmost(); }); top.IsChecked = Topmost; cm.Items.Add(top);
             cm.Items.Add(AutostartItem());
             cm.Items.Add(new Separator());
+            cm.Items.Add(ThemeMenu());
             cm.Items.Add(Item("Exit", delegate { Close(); }));
             return cm;
         }
@@ -402,10 +479,6 @@ namespace UsbPortBar
             buttons.Children.Add(ToolButton("", "Collapse to strip", false, delegate { store.Data.Expanded = false; SaveLayout(); Render(); }, true));
             buttons.Children.Add(ToolButton("", "Close", false, delegate { Close(); }, true));
             head.Children.Add(buttons);
-            // right-click the header for settings that have no button
-            ContextMenu hm = new ContextMenu();
-            hm.Items.Add(AutostartItem());
-            head.ContextMenu = hm;
             StackPanel title = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center,
                 ToolTip = "Drag to move · right-click for options" };
             title.Children.Add(T("USB ports", 14, Th.Text, true));
@@ -446,7 +519,11 @@ namespace UsbPortBar
             ScrollViewer sv = new ScrollViewer { Content = wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxHeight = Math.Max(200, wa.Height * 0.85 - 90) };
             dock.Children.Add(sv);
 
-            return new Border { Background = Th.Window, BorderBrush = Th.Sep, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Child = dock };
+            // Right-click the header or an empty spot (cards and cluster titles have their own menus): settings
+            ContextMenu viewMenu = new ContextMenu();
+            viewMenu.Items.Add(AutostartItem());
+            viewMenu.Items.Add(ThemeMenu());
+            return new Border { Background = Th.Window, BorderBrush = Th.Sep, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Child = dock, ContextMenu = viewMenu };
         }
 
         FrameworkElement ToolButton(string text, string tip, bool active, Action click, bool icon = false)

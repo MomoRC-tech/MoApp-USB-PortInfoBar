@@ -123,6 +123,14 @@ namespace UsbPortBar
             Check("ids match regardless of case",
                 Id(LayoutStore.FindChanged(snap, Scan(Port("a", 0, null, 0, 0, 0), Port("b", 1, "DEV1", 2, 0, 0), Port("c", 0, null, 0, 0, 0)))), null);
 
+            // --- theme setting: older layout files have none, unknown values fall back to following Windows ---
+            Check("new layout follows Windows", new LayoutData().Theme, "System");
+            Check("old layout file without Theme", LayoutStore.Parse("{\"Expanded\":true}").Theme, "System");
+            Check("Theme Light kept", LayoutStore.Parse("{\"Theme\":\"Light\"}").Theme, "Light");
+            Check("Theme any case", LayoutStore.Parse("{\"Theme\":\"dark\"}").Theme, "Dark");
+            Check("unknown Theme", LayoutStore.Parse("{\"Theme\":\"Purple\"}").Theme, "System");
+            Check("null Theme", LayoutStore.Parse("{\"Theme\":null}").Theme, "System");
+
             Console.WriteLine(passed + " passed, " + failed + " failed");
             return failed == 0 ? 0 : 1;
         }
