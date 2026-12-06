@@ -10,6 +10,10 @@ socket's maximum speed and the COM port of serial adapters.
   speed now / port maximum, a segment bar (12 Mbps · 480 Mbps · 5 · 10 · 20 Gbps) and the device name.
   Hubs show up as dashed clusters "on Port n".
 
+**Download:** get `UsbPortBar.exe` from the [latest release](https://github.com/MomoRC-tech/MoApp-USB-PortInfoBar/releases/latest)
+and start it. You don't need to install anything or have admin rights. The exe is not code-signed, so Windows SmartScreen may
+warn the first time: choose **More info → Run anyway**, or build it yourself (see below).
+
 It updates by itself when devices are plugged in or removed (F5 refreshes by hand).
 
 It is a normal window by default, so other windows can cover it. To keep it above other windows,
@@ -82,6 +86,13 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 
 The result is `bin\UsbPortBar.exe` (about 80 KB, a single file). `build.ps1` also draws `bin\app.ico`.
 
+Self-tests (synthetic data, no USB hardware or window needed). They cover 10/20 Gbps link decoding, speed classes,
+the ⚠ rule, the "seen" and user maximums, and how learn mode finds the changed socket:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\test.ps1
+```
+
 ## Files
 
 - `src\Native.cs`: Win32, SetupAPI and USB IOCTL calls
@@ -90,11 +101,13 @@ The result is `bin\UsbPortBar.exe` (about 80 KB, a single file). `build.ps1` als
 - `src\MainWindow.cs`: strip and cluster views, learn mode, menus
 - `src\Program.cs`, `src\app.manifest`: start-up, single instance, per-monitor DPI
 - `tools\Dump.cs`: console dump of the USB tree, for debugging
+- `tests\SelfTest.cs`, `test.ps1`: self-tests
 
 ## Known limits
 
-- 20 Gbps detection and the "seen" refinement have not been tested with a real 10/20 Gbps device.
-  None was connected during testing.
+- 10/20 Gbps detection and the "seen" refinement are covered by the self-tests with synthetic data, but not yet with a
+  real 10/20 Gbps device (none was available).
+- The exe is not code-signed (SmartScreen warning on first start).
 - Sockets on an external hub are tied to where the hub is plugged in. Move the hub and they show up as new sockets.
 - The maximum for mainboard USB 3 sockets is an estimate (`~`) until a fast device has been seen there or you set it.
 - USB4/Thunderbolt tunnelled USB is shown as plain USB, with no USB4 link details.

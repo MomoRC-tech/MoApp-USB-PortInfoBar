@@ -20,6 +20,19 @@ namespace UsbPortBar
         public static string Gen(int c) { return c >= 0 && c < 6 ? GenTxt[c] : "unknown"; }
         /// <summary>Bar segment (0..4) for a class: 1.5 and 12 Mbps share the first segment.</summary>
         public static int Segment(int c) { return c <= 1 ? 0 : c - 1; }
+
+        /// <summary>
+        /// Total link rate in Gbps from a SuperSpeedPlus sublink speed attribute (USB_DEVICE_CAPABILITY_SUPERSPEEDPLUS_SPEED:
+        /// exponent in bits 4-5 = b/s, Kb/s, Mb/s, Gb/s; mantissa in bits 16-31) and the lane count. 0 when implausible.
+        /// </summary>
+        public static double SspGbps(uint attr, int lanes)
+        {
+            int exp = (int)((attr >> 4) & 3);
+            double mant = (attr >> 16) & 0xFFFF;
+            double gbps = mant * Math.Pow(1000, exp) / 1e9;
+            if (lanes < 1 || lanes > 4 || gbps <= 0 || gbps > 40) return 0;
+            return gbps * lanes;
+        }
     }
 
     internal sealed class UsbController
@@ -444,12 +457,9 @@ namespace UsbPortBar
                     BitConverter.GetBytes(24).CopyTo(b, 4);
                     if (Native.Ioctl(h, Native.IOCTL_USB_GET_NODE_CONNECTION_SUPERSPEEDPLUS_INFORMATION, b, true) >= 0)
                     {
-                        uint sp = BitConverter.ToUInt32(b, 8);
                         int lanes = BitConverter.ToInt32(b, 12);
-                        int exp = (int)((sp >> 4) & 3);              // 0 b/s, 1 Kb/s, 2 Mb/s, 3 Gb/s
-                        double mant = (sp >> 16) & 0xFFFF;
-                        double gbps = mant * Math.Pow(1000, exp) / 1e9;
-                        if (lanes >= 1 && lanes <= 4 && gbps > 0 && gbps <= 40) { p.SspLanes = lanes; p.SspGbps = gbps * lanes; }
+                        double total = Speed.SspGbps(BitConverter.ToUInt32(b, 8), lanes);
+                        if (total > 0) { p.SspLanes = lanes; p.SspGbps = total; }
                     }
                 }
 

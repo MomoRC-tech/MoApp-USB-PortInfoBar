@@ -156,6 +156,20 @@ namespace UsbPortBar
             return changed;
         }
 
+        /// <summary>
+        /// Learn mode: the socket where something was plugged in or removed since the snapshot (port id → signature).
+        /// Sockets that already existed win, because a newly plugged hub also brings new, empty sockets. Null when nothing changed.
+        /// </summary>
+        public static PhysPort FindChanged(Dictionary<string, string> snapshot, ScanResult r)
+        {
+            foreach (PhysPort p in r.Ports.Values)
+            {
+                string old;
+                if (snapshot.TryGetValue(p.Id, out old) && old != p.Signature) return p;
+            }
+            return r.Ports.Values.FirstOrDefault(p => !snapshot.ContainsKey(p.Id) && p.Signature != "");
+        }
+
         /// <summary>Applies remembered and user-set maximums to the scan.</summary>
         public void ApplyOverrides(ScanResult r)
         {

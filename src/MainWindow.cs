@@ -165,17 +165,7 @@ namespace UsbPortBar
 
         bool CheckLearn(ScanResult r)
         {
-            // Prefer sockets that already existed (a newly plugged hub also brings new, empty sockets)
-            PhysPort hit = null;
-            foreach (PhysPort p in r.Ports.Values)
-            {
-                string old;
-                bool existed = learnSnapshot.TryGetValue(p.Id, out old);
-                if (!existed) continue;
-                if (old != p.Signature) { hit = p; break; }
-            }
-            if (hit == null)
-                hit = r.Ports.Values.FirstOrDefault(p => !learnSnapshot.ContainsKey(p.Id) && p.Signature != "");
+            PhysPort hit = LayoutStore.FindChanged(learnSnapshot, r);
             if (hit == null) return false;
             store.Assign(hit.Id, learnCluster, learnIndex);
             learnArmed = learnWaiting = false; learnPoll.Stop();
