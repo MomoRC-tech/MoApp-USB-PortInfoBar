@@ -33,15 +33,20 @@ namespace UsbPortBar
             Ports = new Dictionary<string, PortMeta>(StringComparer.OrdinalIgnoreCase);
             Left = double.NaN; Top = double.NaN;
             Theme = ThemeSystem;
+            HighlightChanges = true;
         }
         public const string ThemeSystem = "System", ThemeDark = "Dark", ThemeLight = "Light";
         public List<ClusterDef> Clusters { get; set; }
         public Dictionary<string, PortMeta> Ports { get; set; }
         public bool Initialized { get; set; }
         public bool Expanded { get; set; }
+        /// <summary>When not expanded: true = mini (squares only), false = strip (squares with device names).</summary>
+        public bool Mini { get; set; }
         /// <summary>Keep the widget above other windows (off by default; toggle in the header or the strip menu).</summary>
         public bool AlwaysOnTop { get; set; }
         public bool ShowHidden { get; set; }
+        /// <summary>Blink a socket for 5 seconds when something is plugged in or removed there (on by default).</summary>
+        public bool HighlightChanges { get; set; }
         /// <summary>"System" (follow Windows, default), "Dark" or "Light".</summary>
         public string Theme { get; set; }
         public double Left { get; set; }
@@ -188,6 +193,28 @@ namespace UsbPortBar
                 if (snapshot.TryGetValue(p.Id, out old) && old != p.Signature) return p;
             }
             return r.Ports.Values.FirstOrDefault(p => !snapshot.ContainsKey(p.Id) && p.Signature != "");
+        }
+
+        /// <summary>
+        /// Sockets whose content changed since the snapshot (port id → signature): something plugged in, removed or swapped.
+        /// A socket that is new since the snapshot counts only when it has a device (a newly plugged hub brings empty sockets).
+        /// </summary>
+        public static List<string> ChangedPorts(Dictionary<string, string> snapshot, ScanResult r)
+        {
+            List<string> ids = new List<string>();
+            foreach (PhysPort p in r.Ports.Values)
+            {
+                string old;
+                if (snapshot.TryGetValue(p.Id, out old)) { if (old != p.Signature) ids.Add(p.Id); }
+                else if (p.Signature != "") ids.Add(p.Id);
+            }
+            return ids;
+        }
+
+        /// <summary>Port id → signature for every socket of a scan, the input of ChangedPorts and FindChanged.</summary>
+        public static Dictionary<string, string> Signatures(ScanResult r)
+        {
+            return r.Ports.ToDictionary(p => p.Key, p => p.Value.Signature, StringComparer.OrdinalIgnoreCase);
         }
 
         /// <summary>Applies remembered and user-set maximums to the scan.</summary>

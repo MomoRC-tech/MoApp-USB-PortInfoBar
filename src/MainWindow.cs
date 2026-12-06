@@ -9,6 +9,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 
@@ -109,6 +110,12 @@ namespace UsbPortBar
         Dictionary<string, string> learnSnapshot;
         string flash;
 
+        // Sockets that changed (plug / unplug) blink until the stored time
+        const double HighlightSeconds = 5;
+        readonly Dictionary<string, DateTime> blinkUntil = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+        readonly DispatcherTimer blinkEnd = new DispatcherTimer();
+        Dictionary<string, string> lastSignatures;
+
         public MainWindow()
         {
             Title = "USB Port Bar";
@@ -129,6 +136,7 @@ namespace UsbPortBar
 
             debounce.Tick += delegate { debounce.Stop(); Refresh(); };
             learnPoll.Tick += delegate { Refresh(); };
+            blinkEnd.Tick += delegate { blinkEnd.Stop(); PruneBlinks(); Render(); ScheduleBlinkEnd(); };
             SourceInitialized += delegate
             {
                 HwndSource src = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
@@ -200,6 +208,11 @@ namespace UsbPortBar
                 dirty |= store.RecordSeen(r);
                 store.ApplyOverrides(r);
                 if (learnWaiting) dirty |= CheckLearn(r);
+                // blink the sockets that changed since the last scan (not on the first scan)
+                if (lastSignatures != null && store.Data.HighlightChanges)
+                    foreach (string id in LayoutStore.ChangedPorts(lastSignatures, r)) blinkUntil[id] = DateTime.Now.AddSeconds(HighlightSeconds);
+                lastSignatures = LayoutStore.Signatures(r);
+                ScheduleBlinkEnd();
                 scan = r;
                 status = r.DeviceCount + (r.DeviceCount == 1 ? " device" : " devices") + " · " + r.Time.ToString("HH:mm:ss");
                 if (dirty) SaveLayout();
@@ -208,6 +221,60 @@ namespace UsbPortBar
             finally { scanning = false; }
             Render();
             if (pending) { pending = false; Refresh(); }
+        }
+
+        // ------------------------------------------------------------------ blinking sockets
+
+        void PruneBlinks()
+        {
+            DateTime now = DateTime.Now;
+            foreach (string id in blinkUntil.Where(kv => kv.Value <= now).Select(kv => kv.Key).ToList()) blinkUntil.Remove(id);
+        }
+
+        /// <summary>Re-renders once the earliest blink is over, so the highlight is removed.</summary>
+        void ScheduleBlinkEnd()
+        {
+            PruneBlinks();
+            blinkEnd.Stop();
+            if (blinkUntil.Count == 0) return;
+            TimeSpan wait = blinkUntil.Values.Min() - DateTime.Now + TimeSpan.FromMilliseconds(80);
+            blinkEnd.Interval = wait < TimeSpan.FromMilliseconds(50) ? TimeSpan.FromMilliseconds(50) : wait;
+            blinkEnd.Start();
+        }
+
+        /// <summary>Puts a pulsing ring over a socket's square or card while it is blinking.</summary>
+        void AddBlink(Grid host, string portId, double radius)
+        {
+            DateTime until;
+            if (portId == null || !blinkUntil.TryGetValue(portId, out until)) return;
+            TimeSpan left = until - DateTime.Now;
+            if (left <= TimeSpan.Zero) return;
+            Color c = ((SolidColorBrush)Th.Text).Color;
+            Border ring = new Border
+            {
+                BorderBrush = Th.Text, BorderThickness = new Thickness(2.5), CornerRadius = new CornerRadius(radius),
+                Background = new SolidColorBrush(Color.FromArgb(0x5A, c.R, c.G, c.B)), IsHitTestVisible = false, Opacity = 0
+            };
+            host.Children.Add(ring);
+            ring.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation
+            {
+                From = 0.1, To = 1, Duration = TimeSpan.FromMilliseconds(450), AutoReverse = true,
+                RepeatBehavior = new RepeatBehavior(left), FillBehavior = FillBehavior.Stop
+            });
+        }
+
+        void ToggleHighlight()
+        {
+            store.Data.HighlightChanges = !store.Data.HighlightChanges;
+            if (!store.Data.HighlightChanges) { blinkUntil.Clear(); blinkEnd.Stop(); }
+            SaveLayout(); Render();
+        }
+
+        MenuItem HighlightItem()
+        {
+            MenuItem m = Item("Blink changed sockets", delegate { ToggleHighlight(); });
+            m.IsChecked = store.Data.HighlightChanges;
+            return m;
         }
 
         void SaveLayout()
@@ -321,7 +388,7 @@ namespace UsbPortBar
 
         void Render()
         {
-            root.Child = store.Data.Expanded ? BuildExpanded() : BuildStrip();
+            root.Child = store.Data.Expanded ? BuildExpanded() : BuildStrip(store.Data.Mini);
         }
 
         static TextBlock T(string text, double size, Brush brush, bool bold)
@@ -329,9 +396,9 @@ namespace UsbPortBar
             return new TextBlock { Text = text, FontSize = size, Foreground = brush, FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal };
         }
 
-        // ---------- compact strip (B) with slanted device names
+        // ---------- compact strip (B) with slanted device names; mini = the same without the names, smaller
 
-        FrameworkElement BuildStrip()
+        FrameworkElement BuildStrip(bool mini)
         {
             StackPanel bar = new StackPanel { Orientation = Orientation.Horizontal };
             List<KeyValuePair<FrameworkElement, string>> labels = new List<KeyValuePair<FrameworkElement, string>>();
@@ -341,29 +408,31 @@ namespace UsbPortBar
             {
                 List<ViewSlot> slots = v.Slots.Where(s => s.PortId != null).ToList();
                 if (slots.Count == 0) continue;
-                if (!first) bar.Children.Add(new Border { Width = 1, Background = Th.Sep, Margin = new Thickness(10, 3, 10, 3) });
+                if (!first) bar.Children.Add(new Border { Width = 1, Background = Th.Sep, Margin = mini ? new Thickness(6, 2, 6, 2) : new Thickness(10, 3, 10, 3) });
                 first = false;
-                TextBlock name = T(Abbrev(v), 12, Th.Text2, false);
-                name.VerticalAlignment = VerticalAlignment.Center; name.Margin = new Thickness(2, 0, 6, 0);
+                TextBlock name = T(Abbrev(v), mini ? 10.5 : 12, Th.Text2, false);
+                name.VerticalAlignment = VerticalAlignment.Center; name.Margin = new Thickness(2, 0, mini ? 4 : 6, 0);
                 name.ToolTip = v.Title;
                 bar.Children.Add(name);
                 foreach (ViewSlot s in slots)
                 {
-                    FrameworkElement sq = Square(s);
+                    FrameworkElement sq = Square(s, mini);
                     bar.Children.Add(sq);
-                    if (s.Port != null && s.Port.Occupied) labels.Add(new KeyValuePair<FrameworkElement, string>(sq, s.Port.ShortName));
+                    if (!mini && s.Port != null && s.Port.Occupied) labels.Add(new KeyValuePair<FrameworkElement, string>(sq, s.Port.ShortName));
                 }
             }
-            if (view.Count == 0 || first) bar.Children.Add(T(status, 12, Th.Text2, false));
+            if (view.Count == 0 || first) bar.Children.Add(T(status, mini ? 10.5 : 12, Th.Text2, false));
 
             Border barBox = new Border
             {
-                Background = Th.Window, BorderBrush = Th.Sep, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(9),
-                Padding = new Thickness(10, 6, 10, 6), Child = bar, HorizontalAlignment = HorizontalAlignment.Left,
-                ToolTip = "Click to open · drag to move · right-click for options"
+                Background = Th.Window, BorderBrush = Th.Sep, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(mini ? 7 : 9),
+                Padding = mini ? new Thickness(7, 4, 7, 4) : new Thickness(10, 6, 10, 6), Child = bar, HorizontalAlignment = HorizontalAlignment.Left,
+                ToolTip = mini ? "Hover a square for details · click for device names · drag to move · right-click for options"
+                               : "Click to open · drag to move · right-click for options"
             };
             barBox.MouseLeftButtonDown += BarMouseDown;
             barBox.ContextMenu = StripMenu();
+            if (mini) return barBox;
 
             // Slanted names below each occupied square
             Canvas canvas = new Canvas { IsHitTestVisible = false, HorizontalAlignment = HorizontalAlignment.Left };
@@ -410,30 +479,32 @@ namespace UsbPortBar
             return t.Length > 10 ? t.Substring(0, 9).TrimEnd() + "…" : t;
         }
 
-        FrameworkElement Square(ViewSlot s)
+        FrameworkElement Square(ViewSlot s, bool mini)
         {
             PhysPort p = s.Port;
-            Grid g = new Grid { Width = Sq, Height = 26, Margin = new Thickness(3, 0, 3, 0) };
+            double fs = mini ? 10.5 : 12;
+            Grid g = new Grid { Width = mini ? 22 : Sq, Height = mini ? 18 : 26, Margin = new Thickness(mini ? 2 : 3, 0, mini ? 2 : 3, 0) };
             string num = p != null ? p.Number.ToString() : "·";
             PortMeta m = store.TryMeta(s.PortId);
             if (m != null && !string.IsNullOrWhiteSpace(m.Label)) num = m.Label.Trim().Length <= 3 ? m.Label.Trim() : num;
             if (p == null || !p.Occupied)
             {
-                g.Children.Add(new Rectangle { Stroke = Th.Muted, StrokeThickness = 1, StrokeDashArray = new DoubleCollection { 3, 2 }, RadiusX = 5, RadiusY = 5 });
-                TextBlock t = T(num, 12, Th.Muted, false);
+                g.Children.Add(new Rectangle { Stroke = Th.Muted, StrokeThickness = 1, StrokeDashArray = new DoubleCollection { 3, 2 }, RadiusX = mini ? 4 : 5, RadiusY = mini ? 4 : 5 });
+                TextBlock t = T(num, fs, Th.Muted, false);
                 t.HorizontalAlignment = HorizontalAlignment.Center; t.VerticalAlignment = VerticalAlignment.Center;
                 g.Children.Add(t);
             }
             else
             {
                 Brush fill = p.IsError ? Th.Error : Th.SpeedBrush(p.SpeedClass);
-                Border b = new Border { Background = fill, CornerRadius = new CornerRadius(5) };
-                if (p.ShouldWarn) { b.BorderBrush = Th.Warn; b.BorderThickness = new Thickness(2); }
-                TextBlock t = T(num, 12, Th.OnFill, true);
+                Border b = new Border { Background = fill, CornerRadius = new CornerRadius(mini ? 4 : 5) };
+                if (p.ShouldWarn) { b.BorderBrush = Th.Warn; b.BorderThickness = new Thickness(mini ? 1.5 : 2); }
+                TextBlock t = T(num, fs, Th.OnFill, true);
                 t.HorizontalAlignment = HorizontalAlignment.Center; t.VerticalAlignment = VerticalAlignment.Center;
                 b.Child = t;
                 g.Children.Add(b);
             }
+            AddBlink(g, s.PortId, mini ? 4 : 5);
             g.ToolTip = p != null ? UsbScanner.Details(p, LabelOf(p)) : LabelOf(s.PortId) + " — not present";
             ToolTipService.SetInitialShowDelay(g, 150);
             return g;
@@ -443,16 +514,40 @@ namespace UsbPortBar
         {
             double l = Left, t = Top;
             try { DragMove(); } catch (InvalidOperationException) { }
-            if (Math.Abs(Left - l) < 3 && Math.Abs(Top - t) < 3) { store.Data.Expanded = true; Render(); SaveLayout(); }
+            if (Math.Abs(Left - l) < 3 && Math.Abs(Top - t) < 3)
+            {
+                // a click steps up one size: mini -> strip -> cluster view
+                if (store.Data.Mini) store.Data.Mini = false; else store.Data.Expanded = true;
+                Render(); SaveLayout();
+            }
+        }
+
+        /// <summary>Sets the widget size: "mini" (squares only), "strip" (squares with names) or "full" (cluster view).</summary>
+        void SetSize(string size)
+        {
+            store.Data.Expanded = size == "full";
+            store.Data.Mini = size == "mini";
+            SaveLayout(); Render();
+        }
+
+        MenuItem SizeMenu()
+        {
+            MenuItem m = new MenuItem { Header = "Size" };
+            bool full = store.Data.Expanded, mini = !full && store.Data.Mini;
+            MenuItem a = Item("Mini (squares only)", delegate { SetSize("mini"); }); a.IsChecked = mini; m.Items.Add(a);
+            MenuItem b = Item("Strip (with device names)", delegate { SetSize("strip"); }); b.IsChecked = !full && !mini; m.Items.Add(b);
+            MenuItem c = Item("Cluster view", delegate { SetSize("full"); }); c.IsChecked = full; m.Items.Add(c);
+            return m;
         }
 
         ContextMenu StripMenu()
         {
             ContextMenu cm = new ContextMenu();
-            cm.Items.Add(Item("Open", delegate { store.Data.Expanded = true; Render(); }));
+            cm.Items.Add(SizeMenu());
             cm.Items.Add(Item("Refresh", delegate { Refresh(); }));
             MenuItem top = Item("Always on top", delegate { ToggleTopmost(); }); top.IsChecked = Topmost; cm.Items.Add(top);
             cm.Items.Add(AutostartItem());
+            cm.Items.Add(HighlightItem());
             cm.Items.Add(new Separator());
             cm.Items.Add(ThemeMenu());
             cm.Items.Add(Item("Exit", delegate { Close(); }));
@@ -522,7 +617,9 @@ namespace UsbPortBar
 
             // Right-click the header or an empty spot (cards and cluster titles have their own menus): settings
             ContextMenu viewMenu = new ContextMenu();
+            viewMenu.Items.Add(SizeMenu());
             viewMenu.Items.Add(AutostartItem());
+            viewMenu.Items.Add(HighlightItem());
             viewMenu.Items.Add(ThemeMenu());
             return new Border { Background = Th.Window, BorderBrush = Th.Sep, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Child = dock, ContextMenu = viewMenu };
         }
@@ -679,6 +776,7 @@ namespace UsbPortBar
             sp.Children.Add(r4);
             g.Children.Add(sp);
 
+            AddBlink(g, s.PortId, 6);
             g.ToolTip = p != null ? UsbScanner.Details(p, LabelOf(p)) : LabelOf(s.PortId) + " — not present right now (its hub may be unplugged)";
             ToolTipService.SetInitialShowDelay(g, 250);
             ToolTipService.SetShowDuration(g, 30000);

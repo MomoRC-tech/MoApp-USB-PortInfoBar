@@ -131,6 +131,25 @@ namespace UsbPortBar
             Check("unknown Theme", LayoutStore.Parse("{\"Theme\":\"Purple\"}").Theme, "System");
             Check("null Theme", LayoutStore.Parse("{\"Theme\":null}").Theme, "System");
 
+            // --- mini size: old files stay on the strip ---
+            Check("old layout file is not mini", LayoutStore.Parse("{\"Expanded\":false}").Mini, false);
+            Check("Mini saved and read back", LayoutStore.Parse("{\"Mini\":true}").Mini, true);
+            Check("Mini survives a save round trip",
+                LayoutStore.Parse(new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(new LayoutData { Mini = true })).Mini, true);
+
+            // --- blinking: which sockets changed between two scans ---
+            Func<ScanResult, string> changed = delegate(ScanResult s) { return string.Join(",", LayoutStore.ChangedPorts(snap, s).OrderBy(x => x)); };
+            Check("blink: nothing changed", changed(before), "");
+            Check("blink: plugged into C", changed(Scan(Port("A", 0, null, 0, 0, 0), Port("B", 1, "DEV1", 2, 0, 0), Port("C", 1, "DEV2", 3, 1, 0))), "C");
+            Check("blink: unplugged from B", changed(Scan(Port("A", 0, null, 0, 0, 0), Port("B", 0, null, 0, 0, 0), Port("C", 0, null, 0, 0, 0))), "B");
+            Check("blink: two changes", changed(Scan(Port("A", 1, "DEV7", 2, 0, 0), Port("B", 0, null, 0, 0, 0), Port("C", 0, null, 0, 0, 0))), "A,B");
+            Check("blink: hub plugged into A: A and the hub's busy socket, not its empty ones",
+                changed(Scan(Port("H1", 1, "DEV3", 2, 0, 0), Port("H2", 0, null, 0, 0, 0), Port("A", 1, "HUB", 2, 0, 0), Port("B", 1, "DEV1", 2, 0, 0), Port("C", 0, null, 0, 0, 0))), "A,H1");
+            Check("blink: sockets that vanish are not flagged", changed(Scan(Port("A", 0, null, 0, 0, 0), Port("B", 1, "DEV1", 2, 0, 0))), "");
+            Check("blink: speed change of the same device is not a plug", changed(Scan(Port("A", 0, null, 0, 0, 0), Port("B", 1, "DEV1", 3, 1, 0), Port("C", 0, null, 0, 0, 0))), "");
+            Check("blink: on by default, old files too", LayoutStore.Parse("{\"Expanded\":true}").HighlightChanges, true);
+            Check("blink: can be switched off", LayoutStore.Parse("{\"HighlightChanges\":false}").HighlightChanges, false);
+
             Console.WriteLine(passed + " passed, " + failed + " failed");
             return failed == 0 ? 0 : 1;
         }

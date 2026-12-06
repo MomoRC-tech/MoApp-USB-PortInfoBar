@@ -1,71 +1,151 @@
-# USB Port Bar
+<a id="top"></a>
 
-A small Windows 11 widget that shows every USB socket on the PC, grouped the way the sockets are
-physically arranged. For each socket it shows what is plugged in, the speed it runs at now, the
-socket's maximum speed and the COM port of serial adapters.
+# 🔌 USB Port Bar
 
-- **Strip (compact):** one coloured square per socket, with the short device name slanted underneath.
-  Click it to open the full view, drag it to move, right-click for options.
-- **Cluster view (expanded):** one card per socket with port name, COM port or connector type,
-  speed now / port maximum, a segment bar (12 Mbps · 480 Mbps · 5 · 10 · 20 Gbps) and the device name.
-  Hubs show up as dashed clusters "on Port n".
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png">
+    <img src="docs/images/hero-light.png" width="100%" alt="USB Port Bar in its three sizes: a mini bar with numbered coloured squares, a strip with the device names slanted under the squares, and the full cluster view with one card per USB socket showing speed now, maximum speed, a speed bar and the device name. Example data.">
+  </picture>
+</p>
 
-**Download:** get `UsbPortBar.exe` from the [latest release](https://github.com/MomoRC-tech/MoApp-USB-PortInfoBar/releases/latest)
-and start it. You don't need to install anything or have admin rights. The exe is not code-signed, so Windows SmartScreen may
-warn the first time: choose **More info → Run anyway**, or build it yourself (see below).
+A small Windows 11 widget that shows **which USB device sits in which socket, how fast it runs and how fast the socket could go**. The sockets are grouped like they sit on your PC, so you can find the right one by looking at the widget instead of trying plugs.
 
-It updates by itself when devices are plugged in or removed (F5 refreshes by hand).
+<p align="center">
+  <a href="https://github.com/MomoRC-tech/MoApp-USB-PortInfoBar/releases/latest/download/UsbPortBar.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/download-exe-dark.svg"><img src="docs/images/nav/download-exe.svg" width="420" alt="Download UsbPortBar.exe. Windows 11, single file, no installer, no admin."></picture></a>
+</p>
+<p align="center"><sub>One file, about 80 KB. <a href="https://github.com/MomoRC-tech/MoApp-USB-PortInfoBar/releases/latest">All releases and notes</a> · <a href="#get-started">First start and SmartScreen</a></sub></p>
 
-It is a normal window by default, so other windows can cover it. To keep it above other windows,
-click **On top** in the cluster view header or right-click the strip and choose **Always on top**.
-Click again to turn it off. The choice is saved.
+<a href="#features"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/menu-readme-1-dark.svg"><img src="docs/images/nav/menu-readme-1.svg" alt="1 · Features" height="30"></picture></a> <a href="#get-started"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/menu-readme-2-dark.svg"><img src="docs/images/nav/menu-readme-2.svg" alt="2 · Get started" height="30"></picture></a> <a href="#developers"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/menu-readme-3-dark.svg"><img src="docs/images/nav/menu-readme-3.svg" alt="3 · For developers" height="30"></picture></a>
 
-To start the widget when you sign in to Windows, right-click the strip (or the header or an empty spot of the cluster view) and choose
-**Start with Windows**. It adds `UsbPortBar` to your own Run list in the registry
-(`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, no admin needed) with the path of the exe you started.
-If you move the exe, the option shows as off: choose it again to update the path.
+---
 
-**Theme:** light or dark. By default it follows the Windows app mode (Settings → Personalization → Colors → Choose your mode) and
-switches at once when Windows does. To fix it, right-click the strip, or the header or an empty spot of the cluster view, and choose
-**Theme → System / Dark / Light**. The choice is saved. The speed colours keep their hue in both themes (a little darker
-in the light theme so the text stays readable).
+<a id="features"></a>
 
-## Colours and marks
+## 1. ✨ Features
 
-| Colour | Speed |
-|---|---|
-| grey | 1.5 / 12 Mbps (USB 1.x) |
-| orange | 480 Mbps (USB 2.0) |
-| blue | 5 Gbps (USB 3.2 Gen 1) |
-| green | 10 Gbps (USB 3.2 Gen 2) |
-| violet | 20 Gbps (USB 3.2 Gen 2x2) |
+<p align="center">
+<a href="#get-started" title="Sockets are grouped in clusters that match where they really are, for example the 4 ports of a PCIe USB card as one box."><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/feature-clusters-dark.svg"><img src="docs/images/nav/feature-clusters.svg" alt="Sockets where they are: Clusters match the real layout, like the 4 ports of a PCIe card" width="32%"></picture></a>
+<a href="#get-started" title="The real link speed of each device next to the best the socket can do, from 1.5 Mbps to 20 Gbps, with a segment bar."><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/feature-speed-dark.svg"><img src="docs/images/nav/feature-speed.svg" alt="Speed now and maximum: Actual link speed next to what the socket can do (1.5M to 20G)" width="32%"></picture></a>
+<a href="#get-started" title="USB serial adapters show their COM number on the card and in the tooltip."><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/feature-com-dark.svg"><img src="docs/images/nav/feature-com.svg" alt="COM ports at a glance: Serial adapters show their COM number on the card" width="32%"></picture></a>
+</p>
+<p align="center">
+<a href="#get-started" title="Devices behind a hub get their own cluster 'on Port n'. The USB 2 and USB 3 halves of one connector are shown as one socket, even through the on-card hub of a VIA VL805."><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/feature-hubs-dark.svg"><img src="docs/images/nav/feature-hubs.svg" alt="Hubs and USB 2 + 3 pairs: Hubs get their own cluster; both halves of a socket become one" width="32%"></picture></a>
+<a href="#get-started" title="Click Learn port, pick a slot, then plug a device into the real socket. The app sees which socket changed and puts it in the slot."><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/feature-learn-dark.svg"><img src="docs/images/nav/feature-learn.svg" alt="Teach it your PC: Plug a device in and the socket lands in the slot you picked" width="32%"></picture></a>
+<a href="#sizes" title="Mini (squares only), strip (with device names) and the full cluster view. Click to step up, right-click to choose."><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/feature-sizes-dark.svg"><img src="docs/images/nav/feature-sizes.svg" alt="Three sizes: Mini, strip or full cluster view; click to open, right-click to choose" width="32%"></picture></a>
+</p>
+<p align="center">
+<a href="#get-started" title="A yellow border with a warning sign appears when both the device and the socket could go faster, so the cable, adapter or hub is probably the limit."><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/feature-warning-dark.svg"><img src="docs/images/nav/feature-warning.svg" alt="Slow-cable warning: A yellow warning when cable, adapter or hub holds a device back" width="32%"></picture></a>
+<a href="#get-started" title="Follows the Windows light or dark mode and switches live. You can also fix it to light or dark."><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/feature-themes-dark.svg"><img src="docs/images/nav/feature-themes.svg" alt="Light and dark: Follows Windows and switches live, or pick one yourself" width="32%"></picture></a>
+<a href="#get-started" title="Both are off by default and switched on from the right-click menu. Start with Windows needs no admin rights."><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/feature-startup-dark.svg"><img src="docs/images/nav/feature-startup.svg" alt="On top, autostart: Optional: stay above other windows and start with Windows" width="32%"></picture></a>
+</p>
 
-- Dashed box: empty socket.
-- Yellow border with ⚠: the device and the socket could both go faster, so the cable, adapter or hub is
-  probably the limit.
-- `~` before the maximum: estimated (see below).
-- Red: the port reports an error (not enough power, overcurrent, enumeration failed).
+<p align="center"><sub>Hover a card for details. The widget updates by itself when you plug or unplug something (F5 refreshes by hand).</sub></p>
 
-## Teaching it where the sockets are
+<a id="sizes"></a>
 
-Windows knows the controller and port number of each socket but not where it is on the case. On first
-start the app makes one cluster per USB controller. A plug-in card like the VIA VL805 has its own
-controller, so it gets its own cluster.
+### Three sizes
 
-1. Open the full view and click **Learn port**, or right-click a card and choose **Teach this slot…**.
-2. Click the slot: a card, a gap, or **+** at the end of a cluster.
-3. Plug in or unplug any device at the real socket. The app sees which socket changed and puts it in
-   that slot. Esc cancels.
+Click the widget to step up one size, or right-click and choose **Size**. The choice is saved.
 
-Right-click a card to rename it, set its maximum speed, move it to another cluster, move it
-left/right, insert a gap or hide it. Right-click a cluster title to rename it, set its number of
-columns, move or delete it. **+ Cluster** adds a new one (for example "Front panel" or "Rear I/O").
-On an automatic cluster (hub or "Unsorted"), right-click the title and choose **Keep as my cluster**
-to keep it.
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/mini-dark.png"><img src="docs/images/mini-light.png" width="500" alt="Mini size: numbered coloured squares in small groups, one square per socket. Example data."></picture>
+</p>
+<p align="center"><sub><b>Mini</b>: squares only; hover a square for the device, speed and maximum.</sub></p>
 
-The layout is saved in `%APPDATA%\UsbPortBar\layout.json`. Delete that file to start over.
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/strip-dark.png"><img src="docs/images/strip-light.png" width="660" alt="Strip size: numbered coloured squares with the short device names slanted underneath. Example data."></picture>
+</p>
+<p align="center"><sub><b>Strip</b>: adds the short device name under each square (a COM number comes first for serial adapters).</sub></p>
 
-## Where the numbers come from
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/expanded-dark.png"><img src="docs/images/expanded-light.png" width="100%" alt="Cluster view: one card per socket with port name, connector type, speed now and maximum, a segment bar and the device name, grouped in clusters. Example data."></picture>
+</p>
+<p align="center"><sub><b>Cluster view</b>: one card per socket. All screenshots show example data, not a real PC.</sub></p>
+
+<a id="blink"></a>
+
+### Changes blink
+
+When something is plugged in or pulled out, that socket **blinks for 5 seconds** in every size, so you can see which one it was. It also shows which socket a new hub or adapter went into. Switch it off with **Blink changed sockets** in the right-click menu.
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/blink-dark.png"><img src="docs/images/blink-light.png" width="100%" alt="Two sockets highlighted with a bright ring in the mini bar and in the cluster view, right after a device was plugged in. Example data."></picture>
+</p>
+<p align="center"><sub>One frame of the blink: Port 3 and the second VIA port are highlighted in the mini bar and in the cluster view.</sub></p>
+---
+
+<a id="get-started"></a>
+
+## 2. 🚀 Get started
+
+<p align="center">
+<a href="https://github.com/MomoRC-tech/MoApp-USB-PortInfoBar/releases/latest/download/UsbPortBar.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/card-step-download-dark.svg"><img src="docs/images/nav/card-step-download.svg" alt="1 · Download: Get UsbPortBar.exe from Releases" width="32%"></picture></a>
+<a href="#first-start"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/card-step-run-dark.svg"><img src="docs/images/nav/card-step-run.svg" alt="2 · Start it: Double-click; SmartScreen: Run anyway" width="32%"></picture></a>
+<a href="#arrange"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav/card-step-arrange-dark.svg"><img src="docs/images/nav/card-step-arrange.svg" alt="3 · Arrange (optional): Teach it where your sockets are" width="32%"></picture></a>
+</p>
+
+<a id="first-start"></a>
+
+> [!TIP]
+> No installer and no admin rights are needed. Put `UsbPortBar.exe` anywhere you like and double-click it. It starts as a small bar; drag it where you want it. Right-click for **Size**, **Always on top**, **Start with Windows**, **Blink changed sockets**, **Theme** and **Exit**.
+
+> [!WARNING]
+> The exe is **not code-signed**, so Windows SmartScreen may show "Windows protected your PC" the first time. Choose **More info → Run anyway**. If you would rather not run a downloaded exe, [build it yourself](#developers) in one command; Windows already has everything needed.
+
+<a id="arrange"></a>
+
+### Arrange the sockets (optional)
+
+On first start the widget makes one cluster per USB controller. Windows knows each socket's controller and port number, but not where it sits on the case. To match your PC:
+
+1. Open the cluster view and click **Learn port**, or right-click a card and choose **Teach this slot…**.
+2. Click the slot you want to fill: a card, a gap, or **+** at the end of a cluster.
+3. Plug a device in (or pull one out) at the real socket. The widget sees which socket changed and puts it in that slot. Esc cancels.
+
+Add your own groups with **+ Cluster**, for example "Front panel" or "Rear I/O".
+
+<details>
+<summary><b>🎨 What do the colours and marks mean?</b></summary>
+
+<br>
+
+The colour of a square, a speed text or a bar is the speed the device runs at **now**:
+
+| Colour | Speed | USB generation |
+|---|---|---|
+| grey | 1.5 / 12 Mbps | USB 1.x |
+| orange | 480 Mbps | USB 2.0 |
+| blue | 5 Gbps | USB 3.2 Gen 1 |
+| green | 10 Gbps | USB 3.2 Gen 2 |
+| violet | 20 Gbps | USB 3.2 Gen 2x2 |
+
+- **Dashed box:** empty socket.
+- **Yellow border with ⚠:** the device and the socket could both go faster, so the cable, adapter or hub is probably the limit.
+- **Red:** the port reports an error (not enough power, overcurrent, enumeration failed).
+- **`~` before a maximum:** estimated, see below.
+- **Segment bar on a card:** five segments (12 Mbps · 480 Mbps · 5 · 10 · 20 Gbps). Filled segments are the speed now; outlined ones show how far the socket could go.
+
+</details>
+
+<details>
+<summary><b>🖱️ Right-click options</b></summary>
+
+<br>
+
+- **Widget (any size):** Size, Always on top, Start with Windows, Blink changed sockets, Theme, Refresh, Exit. In the cluster view, right-click the header or an empty spot.
+- **A card:** rename it, set its maximum speed, move it to another cluster, move it left or right, insert a gap, hide it, teach this slot, copy the details.
+- **A cluster title:** rename it, set the number of columns, move or delete it. On an automatic cluster (a hub or "Unsorted"), choose **Keep as my cluster** to keep it.
+- **Always on top** is off by default. **Start with Windows** adds `UsbPortBar` to your own Run list (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`); if you move the exe, the option shows as off and choosing it again updates the path.
+- **Theme** follows the Windows app mode by default (Settings → Personalization → Colors → Choose your mode).
+- Your layout is saved in `%APPDATA%\UsbPortBar\layout.json`. Delete that file to start over.
+
+</details>
+
+<details>
+<summary><b>🔎 Where do the numbers come from?</b></summary>
+
+<br>
 
 | Shown | Source |
 |---|---|
@@ -77,7 +157,39 @@ The layout is saved in `%APPDATA%\UsbPortBar\layout.json`. Delete that file to s
 | Refined over time | The fastest speed ever seen on a socket is remembered. A value you set by right-click always wins |
 | COM port | Serial port nodes (`(COMx)` in the device name) mapped to their USB device |
 
-## Requirements (to run and to rebuild)
+</details>
+
+<details>
+<summary><b>⚠️ Known limits</b></summary>
+
+<br>
+
+- 10/20 Gbps detection and the "seen" refinement are covered by the self-tests with synthetic data, but not yet with a real 10/20 Gbps device (none was available).
+- The exe is not code-signed (SmartScreen warning on first start).
+- Sockets on an external hub are tied to where the hub is plugged in. Move the hub and they show up as new sockets.
+- The maximum for mainboard USB 3 sockets is an estimate (`~`) until a fast device has been seen there or you set it.
+- USB4/Thunderbolt tunnelled USB is shown as plain USB, with no USB4 link details.
+
+</details>
+
+---
+
+<a id="developers"></a>
+
+## 3. 🧭 For developers
+
+> [!NOTE]
+> Plain C# (WPF, built in code, no XAML) compiled with the compiler that ships with Windows. No SDK, NuGet package or download is needed.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1    # builds bin\UsbPortBar.exe (about 80 KB)
+powershell -ExecutionPolicy Bypass -File .\test.ps1     # self-tests, no USB hardware or window needed
+```
+
+<details>
+<summary><b>📋 Requirements (to run and to rebuild)</b></summary>
+
+<br>
 
 | Item | Version used |
 |---|---|
@@ -88,37 +200,37 @@ The layout is saved in `%APPDATA%\UsbPortBar\layout.json`. Delete that file to s
 | Rights | Normal user, no admin |
 | Tested hardware | AMD chipset xHCI (1022:43EE), AMD CPU xHCI (1022:149C), VIA VL805 PCIe card (1106:3483) |
 
-No SDK, NuGet package or download is needed.
+`build.ps1` also draws `bin\app.ico`.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\build.ps1
-```
+</details>
 
-The result is `bin\UsbPortBar.exe` (about 80 KB, a single file). `build.ps1` also draws `bin\app.ico`.
+<details>
+<summary><b>🧪 Self-tests</b></summary>
 
-Self-tests (synthetic data, no USB hardware or window needed). They cover 10/20 Gbps link decoding, speed classes,
-the ⚠ rule, the "seen" and user maximums, how learn mode finds the changed socket, and the Theme setting of older layout files:
+<br>
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\test.ps1
-```
+`test.ps1` runs checks with synthetic data. They cover 10/20 Gbps link decoding, speed classes, the ⚠ rule, the "seen" and user maximums, how learn mode finds the changed socket, which sockets blink after a plug or unplug, and the Theme, size and blink settings of older layout files.
 
-## Files
+</details>
+
+<details>
+<summary><b>🗂️ Files</b></summary>
+
+<br>
 
 - `src\Native.cs`: Win32, SetupAPI and USB IOCTL calls
 - `src\Usb.cs`: scans controllers, hubs and ports, merges USB 2/3 halves into sockets, works out the maximum speed
 - `src\Layout.cs`: saved clusters, labels and overrides
 - `src\Autostart.cs`: "Start with Windows" (per-user Run key)
-- `src\MainWindow.cs`: strip and cluster views, learn mode, menus
+- `src\MainWindow.cs`: mini, strip and cluster views, learn mode, menus, themes
 - `src\Program.cs`, `src\app.manifest`: start-up, single instance, per-monitor DPI
-- `tools\Dump.cs`: console dump of the USB tree, for debugging
 - `tests\SelfTest.cs`, `test.ps1`: self-tests
+- `tools\Dump.cs`: console dump of the USB tree, for debugging
+- `tools\make-screenshots.ps1`, `tools\Screenshots.cs`: render the README screenshots from synthetic data into `docs\images\`
+- `tools\make-readme-assets.ps1`: generates the SVG cards and buttons in `docs\images\nav\`
 
-## Known limits
+</details>
 
-- 10/20 Gbps detection and the "seen" refinement are covered by the self-tests with synthetic data, but not yet with a
-  real 10/20 Gbps device (none was available).
-- The exe is not code-signed (SmartScreen warning on first start).
-- Sockets on an external hub are tied to where the hub is plugged in. Move the hub and they show up as new sockets.
-- The maximum for mainboard USB 3 sockets is an estimate (`~`) until a fast device has been seen there or you set it.
-- USB4/Thunderbolt tunnelled USB is shown as plain USB, with no USB4 link details.
+---
+
+<kbd>[⬆️ Back to top](#top)</kbd>
