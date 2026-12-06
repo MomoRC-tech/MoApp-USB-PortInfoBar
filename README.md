@@ -252,4 +252,6 @@ The icon and logo are ready-made in `assets\` (`tools\make-logo.ps1` redraws the
 
 ---
 
+<p align="center"><sub>MIT License, © 2026 MomoRC. See <a href="LICENSE">LICENSE</a>.</sub></p>
+
 <kbd>[⬆️ Back to top](#top)</kbd>
