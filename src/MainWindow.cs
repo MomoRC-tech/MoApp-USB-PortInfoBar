@@ -25,7 +25,7 @@ namespace UsbPortBar
             SolidColorBrush b = new SolidColorBrush(Color.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb));
             b.Freeze(); return b;
         }
-        public static Brush Window, Cluster, Card, CardBorder, Text, Text2, Muted, Sep, Warn, Error, ComBg, ComFg, Accent, Hover, Pill;
+        public static Brush Window, Cluster, Card, CardBorder, Text, Text2, Muted, Sep, Warn, Error, ComBg, ComFg, Accent, Hover, Pill, OnFill;
         public static readonly Brush Transparent = Brushes.Transparent;
         static Brush[] Speeds;
         public static readonly FontFamily Font = new FontFamily("Segoe UI Variable Text, Segoe UI");
@@ -38,11 +38,12 @@ namespace UsbPortBar
             IsLight = light;
             if (!light)
             {
+                // Bright shades so text on cards reaches WCAG AA (>= 4.5:1); strip digits are dark on these fills
                 Window = B(0xF51E1F22); Cluster = B(0xFF2A2B2F); Card = B(0xFF323438); CardBorder = B(0xFF46484E);
-                Text = B(0xFFF1F1F1); Text2 = B(0xFFA6A8AD); Muted = B(0xFF73767C); Sep = B(0xFF46484E);
-                Warn = B(0xFFF2C94C); Error = B(0xFFE5534B); ComBg = B(0xFF3B3566); ComFg = B(0xFFCBC3FF);
-                Accent = B(0xFF3D8FE6); Hover = B(0xFF3A3C41); Pill = B(0xE61E1F22);
-                Speeds = new Brush[] { B(0xFF8E9196), B(0xFF8E9196), B(0xFFF2A23A), B(0xFF3D8FE6), B(0xFF1FA37A), B(0xFF8C7CF0) };
+                Text = B(0xFFF1F1F1); Text2 = B(0xFFA6A8AD); Muted = B(0xFF9A9DA3); Sep = B(0xFF46484E);
+                Warn = B(0xFFF2C94C); Error = B(0xFFF07A73); ComBg = B(0xFF3B3566); ComFg = B(0xFFCBC3FF);
+                Accent = B(0xFF5FAEF2); Hover = B(0xFF3A3C41); Pill = B(0xE61E1F22); OnFill = B(0xFF1E1F22);
+                Speeds = new Brush[] { B(0xFFB9BCC1), B(0xFFB9BCC1), B(0xFFF2A23A), B(0xFF5FAEF2), B(0xFF3FC495), B(0xFFA99CFF) };
             }
             else
             {
@@ -50,7 +51,7 @@ namespace UsbPortBar
                 Window = B(0xF5F3F4F6); Cluster = B(0xFFE8EAEE); Card = B(0xFFFFFFFF); CardBorder = B(0xFFC4C8CF);
                 Text = B(0xFF1B1C1F); Text2 = B(0xFF4F535A); Muted = B(0xFF62666D); Sep = B(0xFFCDD0D6);
                 Warn = B(0xFF866300); Error = B(0xFFC3352C); ComBg = B(0xFFE6E1FF); ComFg = B(0xFF4A3DA6);
-                Accent = B(0xFF0F62C2); Hover = B(0xFFDFE2E7); Pill = B(0xEBF7F8FA);
+                Accent = B(0xFF0F62C2); Hover = B(0xFFDFE2E7); Pill = B(0xEBF7F8FA); OnFill = B(0xFFFFFFFF);
                 Speeds = new Brush[] { B(0xFF676B72), B(0xFF676B72), B(0xFFB45E00), B(0xFF1F6FC4), B(0xFF0B7754), B(0xFF6650D4) };
             }
         }
@@ -428,7 +429,7 @@ namespace UsbPortBar
                 Brush fill = p.IsError ? Th.Error : Th.SpeedBrush(p.SpeedClass);
                 Border b = new Border { Background = fill, CornerRadius = new CornerRadius(5) };
                 if (p.ShouldWarn) { b.BorderBrush = Th.Warn; b.BorderThickness = new Thickness(2); }
-                TextBlock t = T(num, 12, Brushes.White, true);
+                TextBlock t = T(num, 12, Th.OnFill, true);
                 t.HorizontalAlignment = HorizontalAlignment.Center; t.VerticalAlignment = VerticalAlignment.Center;
                 b.Child = t;
                 g.Children.Add(b);
